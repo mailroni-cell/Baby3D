@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://d0xrslixps6sy"
+path="res://.godot/imported/Eagle.obj-bf6eda5a2954fac873fd875b5c071cab.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Eagle.obj-bf6eda5a2954fac873fd875b5c071cab.mesh"]
+
+source_file="res://assets/packs/vol2/Animal Pack Vol.2 by @Quaternius/OBJ/Eagle.obj"
+dest_files=["res://.godot/imported/Eagle.obj-bf6eda5a2954fac873fd875b5c071cab.mesh", "res://.godot/imported/Eagle.obj-bf6eda5a2954fac873fd875b5c071cab.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ecr7x3aun1fa"
+path="res://.godot/imported/Pig.obj-fa2015d71898667f6e6db6e4e8684bff.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Pig.obj-fa2015d71898667f6e6db6e4e8684bff.mesh"]
+
+source_file="res://assets/packs/farm/Farm Animals by @Quaternius/OBJ/Pig.obj"
+dest_files=["res://.godot/imported/Pig.obj-fa2015d71898667f6e6db6e4e8684bff.mesh", "res://.godot/imported/Pig.obj-fa2015d71898667f6e6db6e4e8684bff.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

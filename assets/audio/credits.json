@@ -1,0 +1,38 @@
+﻿[
+    {
+        "file":  "cow.mp3",
+        "source":  "BigSoundBank.com",
+        "id":  "0546",
+        "license":  "CC0"
+    },
+    {
+        "file":  "horse.mp3",
+        "source":  "BigSoundBank.com",
+        "id":  "0863",
+        "license":  "CC0"
+    },
+    {
+        "file":  "cat.mp3",
+        "source":  "BigSoundBank.com",
+        "id":  "0494",
+        "license":  "CC0"
+    },
+    {
+        "file":  "dog.mp3",
+        "source":  "BigSoundBank.com",
+        "id":  "2352",
+        "license":  "CC0"
+    },
+    {
+        "file":  "duck.mp3",
+        "source":  "BigSoundBank.com",
+        "id":  "0276",
+        "license":  "CC0"
+    },
+    {
+        "file":  "car_horn.mp3",
+        "source":  "BigSoundBank.com",
+        "id":  "0257",
+        "license":  "CC0"
+    }
+]

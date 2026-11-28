@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bf7xtuxv0st2u"
+path="res://.godot/imported/Sheep.obj-7a9c5835fd622fb24fa83a3a3e5869d3.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Sheep.obj-7a9c5835fd622fb24fa83a3a3e5869d3.mesh"]
+
+source_file="res://assets/packs/farm/Farm Animals by @Quaternius/OBJ/Sheep.obj"
+dest_files=["res://.godot/imported/Sheep.obj-7a9c5835fd622fb24fa83a3a3e5869d3.mesh", "res://.godot/imported/Sheep.obj-7a9c5835fd622fb24fa83a3a3e5869d3.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

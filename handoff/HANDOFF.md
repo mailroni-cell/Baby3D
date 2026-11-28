@@ -1,50 +1,51 @@
 # HANDOFF – TipTop (טיפ־טופ) – לומדה לגיל הרך
 
-עודכן: שבת 28/11/2026, 20:35 | נחתם: Claude Sonnet 5.5
+עודכן: שבת 28/11/2026, 21:10 | נחתם: Claude Sonnet 5.5
 
 ## 1. הפרויקט
-אפליקציה בעברית לגילאי חצי שנה ומעלה ללמידה בלחיצה וראייה: חיות עם צלילים אמיתיים, צורות, צבעים. טאבלט קודם, טלפון שני, מראה איכותי ומצויר (2D). פרויקט Claude: "לומדה לגיל הרך". שם עבודה: טיפ־טופ.
+אפליקציה בעברית לגילאי חצי שנה ומעלה ללמידה בלחיצה וראייה: חיות עם צלילים אמיתיים, צורות, צבעים. טאבלט קודם, טלפון שני, מראה מצויר (2D). פרויקט Claude: "לומדה לגיל הרך". שם עבודה: טיפ־טופ.
 
-## 2. סטטוס נוכחי (נדחף ל-GitHub, commit dcf162a)
-- מאגר: https://github.com/mailroni-cell/Baby3D.git, ענף main. תיקייה: `C:\Projects\Baby3D`.
+## 2. סטטוס נוכחי (לא נדחף עדיין ל-GitHub – ממתין להרצת RUN-GIT4.cmd)
+- מאגר: https://github.com/mailroni-cell/Baby3D.git, ענף main. תיקייה: `C:\Projects\Baby3D`. בסיס: commit dcf162a.
 - Godot 4.7.2 (Mobile, GDScript): `C:\Projects\TOOLS\GODOT\Godot_v4.7.2-stable_win64.exe`.
-- סצנה ראשית `scenes/Menu.tscn` + `scripts/Menu.gd`: שלוש אריחים גדולים (חיות / צורות / צבעים).
-- `scripts/ArtShowcase.gd`: מסך אריחים (mode "images" או "colors"), קפיצה אלסטית בלחיצה, צליל, כפתור חזרה ורוד (`back_pressed`).
-- `scripts/AudioManager.gd`: טוען mp3/wav/ogg מ-`assets/audio`, מפתח = שם קובץ באותיות קטנות.
-- חיות (12): cat, cow, pig, dog, horse, duck, sheep, frog, chick, lion, elephant, rabbit ב-`assets/art/*.png` (שקופות).
-- צורות (5): heart, square, circle, triangle, star ב-`assets/shapes`.
-- צבעים (8): כדורים מבריקים מצוירים בקוד.
-- צלילים קיימים: cow, horse, cat, dog, duck, pig, sheep, frog, chick, car_horn.
+- 12 חיות עם תמונה וצליל: cat, cow, pig, dog, horse, duck, sheep, frog, chick, lion, elephant, rabbit. שלושת ה-mp3 החדשים כבר יובאו (קיימים `.import`).
+- משחק "מצא אותו" ב-`scripts/ArtShowcase.gd` (רמות 0-3), `Settings.gd`, `ParentGate.gd`, גלגל שיניים ב-`Menu.gd` (לחיצה ארוכה 1.5 שניות).
+- סקירת קוד סטטית (28/11 21:00): לא נמצאו שגיאות תחביר או לוגיקה בקבצים הנ"ל וב-project.godot. אזהרות בלבד צפויות (חילוק שלמים, ערך מוחזר שלא בשימוש).
+- סיכון קטן ידוע: הסמלים ⚙ ו-✓ תלויים בגופן מערכת באנדרואיד; לאמת על מכשיר, ואם חסר להחליף בציור/תמונה.
 - קבצים ישנים לא בשימוש: MainScene.tscn, ModelShowcase.gd, Touchable3D.gd, ArtShowcase.tscn, DESIGN_BRIEF.md (מיושן), `New Text Document.txt` (ריק, למחוק).
 
 ## 3. מה מחכה לבדיקה
-- 3 הודעות במסך Debugger של Godot לא נבדקו.
-- בדיקה על טאבלט/טלפון אמיתי עדיין לא בוצעה.
+- הרצה ב-Godot (F5): אין לי דרך להריץ אותו מהסביבה הזו. לבדוק לשונית Debugger, טקסט עברי, גלגל שיניים, הקשה על אריה/פיל/ארנב ואיכות החיתוכים.
+- 3 הודעות ישנות ב-Debugger לא נבדקו. בדיקה על טאבלט/טלפון אמיתי לא בוצעה.
+- ב-Downloads נשארו 2 קובצי WAV מקוריים וזיפ squeak_toy (אפשר למחוק).
 
-## 4. מה חסר (משימות הבאות לפי סדר)
-1. צלילי CC0 לאריה, פיל, ארנב (אין ב-BigSoundBank; לנסות OpenGameArt / Freesound CC0). אופציונלי: צלילים לצורות ולצבעים.
-2. עדכון `assets/audio/credits.json` עם pig (BigSoundBank 1658), sheep (2343), frog (0819), chick (0431).
-3. רמות קושי, שער הורים, אולי משחקי התאמה ומוזיקת רקע.
+## 4. מה חסר (לפי סדר)
+1. F5 ב-Godot ותיקון שגיאות אם יש.
+2. הרצת `C:\Projects\TipTop\RUN-GIT4.cmd` (add, commit, push; לוג ב-`logs\git4.log`).
+3. רמות נוספות: התאמה וצל, ספירה; מוזיקת רקע; צלילים לצורות וצבעים; חזרה על ארנב אם הצווץ לא מתאים.
 4. יצוא APK מקומי (Android Studio / build.ps1). GitHub Actions רק להעלאה ל-Play ב-workflow_dispatch.
-5. להמליץ למשתמש להחליף את מפתח ה-API של Gemini שהודבק בעבר בצ'אט (לא לחזור עליו).
+5. להמליץ למשתמש להחליף את מפתח ה-API של Gemini שהודבק בעבר בצ'אט (לא לחזור עליו). הקובץ `C:\Projects\TipTop\.env` נמצא מחוץ למאגר Baby3D.
 
 ## 5. מה עצור
-כלום. אין חסימות פתוחות.
+- חיבור ה-GitHub MCP נכשל (שגיאת כותרות `Mcp-Param-owner`). הדחיפה דרך קובץ cmd.
+- בסשן הענן אין shell במחשב, ולכן אי אפשר להריץ Godot או git משם.
 
-## 6. שיטת עבודה שעובדת (לקח טכני)
-- אין shell על המחשב: כותבים קבצים לתיקיות המחוברות עם `device_commit_files`, מפעילים `.cmd` בלחיצה כפולה ב-Explorer, וקוראים לוגים עם `device_stage_files`.
-- דריסת קובץ קיים: להמתין ~8 שניות, להשתמש ב-`force=true` או בשם קובץ חדש.
-- מחולל תמונות: Gemini באתר דרך תוסף Chrome (`select_browser` deviceId `5e53a882-867e-47bd-835a-8551256b6518`). פרומפט: "Create an image: a cute, colorful, glossy 3D-rendered cartoon <animal> for a toddler learning app ... plain pure white background, no text, no shadow". להמתין ~20 שניות לפני הורדה; הורדה בלחיצה אמיתית (לא JS). הורדות ב-`C:\Users\Roni\Downloads`.
-- עיבוד תמונות: `C:\Projects\TipTop\tools\process-art*.py` (rembg isnet-general-use, חיתוך לפי alpha>60, עד 768px) לפי קובץ JSON עם `since`, `out`, `names` (שם ריק = דילוג).
-- צלילים: `https://bigsoundbank.com/UPLOAD/mp3/<id>.mp3` עם Referer; חיפוש דרך WebFetch.
-- git: `C:\Projects\TipTop\RUN-GIT.cmd` (add, commit, push). Push רק בסוף סבב.
-- תיקיות מחוברות: `C:\Projects`, `Z:\My Drive\Android Projects`, `C:\Users\Roni\Downloads`.
+## 6. שיטת עבודה (לקחים)
+- יש `device_commit_files` ו-`device_stage_files`, אין shell. computer use לא יכול ללחוץ על שורת המשימות בלי הרשאת File Explorer.
+- `device_list_dir` רקורסיבי על Baby3D גדול מדי בגלל `.godot`; לרשום תיקייה-תיקייה.
+- הורדת WAV מ-Freesound: ההתחברות בדפדפן המובנה, הורדה בלחיצה אמיתית, הקובץ `.tmp` כשניות.
+- עיבוד צליל: ffmpeg (חיתוך, loudnorm, mp3 96k mono).
+- דריסת קובץ קיים: להמתין ~8 שניות או `force=true`.
+- מחולל תמונות: Gemini באתר דרך תוסף Chrome (`select_browser` deviceId `5e53a882-867e-47bd-835a-8551256b6518`), הורדות ב-`C:\Users\Roni\Downloads`.
+- עיבוד תמונות: `C:\Projects\TipTop\tools\process-art*.py` (rembg isnet-general-use).
+- צלילים: `https://bigsoundbank.com/UPLOAD/mp3/<id>.mp3` עם Referer.
+- תיקיות מחוברות: `C:\Projects`, `Z:\My Drive\Android Projects`, `C:\Users\Roni\Downloads` (דורש חיבור מחדש בכל סשן דרך Add folder).
 - נדחה ונשאר נדחה: חילוץ/העתקת דמויות ממשחקים אחרים.
 
 ## 7. כללי המשתמש
-עברית בלבד; שורת סטטוס בראש כל תגובה; אומדן טוקנים בסוף; צ'קליסט עם קו חוצה; תצוגת HTML; תשובות בלחיצה (AskUserQuestion) ולא מספרים; אוטומציה מלאה בלי לשלוח את המשתמש לבצע שלבים; בלי הרצאות חוקיות; בלי הערות מיותרות בקוד; חתימה על כל קובץ שמשתנה; קימפול מקומי.
+עברית בלבד; שורת סטטוס בראש כל תגובה; אומדן טוקנים בסוף; צ'קליסט עם קו חוצה; תצוגת HTML; תשובות בלחיצה; אוטומציה מלאה; בלי הערות מיותרות בקוד; חתימה על כל קובץ שמשתנה; קימפול מקומי.
 
 ## 8. הודעת פתיחה מוכנה לשיחה הבאה
 ```
-אני ממשיך את פרויקט "טיפ־טופ" (לומדה לגיל הרך). קרא את handoff/HANDOFF.md במאגר mailroni-cell/Baby3D (או ב-C:\Projects\Baby3D\handoff) ואת מסמך האפיון בפרויקט. המצב: תפריט + חיות/צורות/צבעים עובדים ב-Godot 4.7.2, נדחף ב-commit dcf162a. המשך משם: צלילי CC0 לאריה, פיל וארנב, עדכון credits.json, אחר כך רמות קושי ושער הורים ויצוא APK מקומי. יש לך אישור מלא לגיט, לתיקיות ולאוטומציה. עבוד עצמאית.
+אני ממשיך את פרויקט "טיפ־טופ" (לומדה לגיל הרך). קרא את handoff/HANDOFF.md ב-C:\Projects\Baby3D וגם את מסמך האפיון בפרויקט. המצב: הקוד נסקר ונראה תקין אך עוד לא הורץ ב-Godot ולא נדחף. התחל מאימות F5 ב-Godot, אחר כך RUN-GIT4.cmd, יצוא APK מקומי ורמות נוספות. יש לך אישור מלא לגיט, לתיקיות ולאוטומציה. עבוד עצמאית.
 ```

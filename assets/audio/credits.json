@@ -1,38 +1,88 @@
-﻿[
+[
     {
-        "file":  "cow.mp3",
-        "source":  "BigSoundBank.com",
-        "id":  "0546",
-        "license":  "CC0"
+        "file": "cow.mp3",
+        "source": "BigSoundBank.com",
+        "id": "0546",
+        "license": "CC0"
     },
     {
-        "file":  "horse.mp3",
-        "source":  "BigSoundBank.com",
-        "id":  "0863",
-        "license":  "CC0"
+        "file": "horse.mp3",
+        "source": "BigSoundBank.com",
+        "id": "0863",
+        "license": "CC0"
     },
     {
-        "file":  "cat.mp3",
-        "source":  "BigSoundBank.com",
-        "id":  "0494",
-        "license":  "CC0"
+        "file": "cat.mp3",
+        "source": "BigSoundBank.com",
+        "id": "0494",
+        "license": "CC0"
     },
     {
-        "file":  "dog.mp3",
-        "source":  "BigSoundBank.com",
-        "id":  "2352",
-        "license":  "CC0"
+        "file": "dog.mp3",
+        "source": "BigSoundBank.com",
+        "id": "2352",
+        "license": "CC0"
     },
     {
-        "file":  "duck.mp3",
-        "source":  "BigSoundBank.com",
-        "id":  "0276",
-        "license":  "CC0"
+        "file": "duck.mp3",
+        "source": "BigSoundBank.com",
+        "id": "0276",
+        "license": "CC0"
     },
     {
-        "file":  "car_horn.mp3",
-        "source":  "BigSoundBank.com",
-        "id":  "0257",
-        "license":  "CC0"
+        "file": "car_horn.mp3",
+        "source": "BigSoundBank.com",
+        "id": "0257",
+        "license": "CC0"
+    },
+    {
+        "file": "pig.mp3",
+        "source": "BigSoundBank.com",
+        "id": "1658",
+        "license": "CC0"
+    },
+    {
+        "file": "sheep.mp3",
+        "source": "BigSoundBank.com",
+        "id": "2343",
+        "license": "CC0"
+    },
+    {
+        "file": "frog.mp3",
+        "source": "BigSoundBank.com",
+        "id": "0819",
+        "license": "CC0"
+    },
+    {
+        "file": "chick.mp3",
+        "source": "BigSoundBank.com",
+        "id": "0431",
+        "license": "CC0"
+    },
+    {
+        "file": "lion.mp3",
+        "source": "Freesound.org",
+        "id": "437980",
+        "author": "craigsmith",
+        "title": "G12-47-Lions Roaring",
+        "license": "CC0",
+        "note": "3s clip, edited"
+    },
+    {
+        "file": "elephant.mp3",
+        "source": "Freesound.org",
+        "id": "437949",
+        "author": "craigsmith",
+        "title": "G12-17-Elephant Trumpeting",
+        "license": "CC0",
+        "note": "3s clip, edited"
+    },
+    {
+        "file": "rabbit.mp3",
+        "source": "OpenGameArt.org",
+        "title": "Squeak toy sounds",
+        "author": "bart",
+        "license": "CC0",
+        "note": "squeak1+squeak3, edited"
     }
 ]

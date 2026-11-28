@@ -1,8 +1,10 @@
-# TipTop - Menu.gd - signed: Claude 2026-11-28
+# TipTop - Menu.gd - signed: Claude Sonnet 5.5 2026-11-28
 extends Control
 
 const SHOWCASE := preload("res://scripts/ArtShowcase.gd")
 const AUDIO := preload("res://scripts/AudioManager.gd")
+const SETTINGS := preload("res://scripts/Settings.gd")
+const GATE := preload("res://scripts/ParentGate.gd")
 const ITEMS := [
 	{"key": "animals", "dir": "res://assets/art", "mode": "images", "icon": "res://assets/art/lion.png", "col": "#FFE0C2"},
 	{"key": "shapes", "dir": "res://assets/shapes", "mode": "images", "icon": "res://assets/shapes/star.png", "col": "#D6EEFF"},
@@ -12,6 +14,7 @@ const ITEMS := [
 var _row: HBoxContainer
 var _menu_root: Control
 var _tiles: Array = []
+var _hold: Timer
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -31,8 +34,40 @@ func _ready() -> void:
 	center.add_child(_row)
 	for it in ITEMS:
 		_tiles.append(_make_tile(it))
+	_add_gear()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+
+func _add_gear() -> void:
+	var g := Button.new()
+	g.text = "⚙"
+	g.add_theme_font_size_override("font_size", 40)
+	g.anchor_left = 1.0
+	g.anchor_right = 1.0
+	g.offset_left = -96.0
+	g.offset_right = -16.0
+	g.offset_top = 16.0
+	g.offset_bottom = 96.0
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#E6E0D0")
+	sb.set_corner_radius_all(40)
+	for s in ["normal", "hover", "pressed"]:
+		g.add_theme_stylebox_override(s, sb)
+	g.add_theme_color_override("font_color", Color("#8A8372"))
+	_hold = Timer.new()
+	_hold.one_shot = true
+	_hold.wait_time = 1.5
+	_hold.timeout.connect(_open_gate)
+	add_child(_hold)
+	g.button_down.connect(_hold.start)
+	g.button_up.connect(_hold.stop)
+	_menu_root.add_child(g)
+
+func _open_gate() -> void:
+	var gate: Control = Control.new()
+	gate.set_script(GATE)
+	gate.closed.connect(func(): gate.queue_free())
+	add_child(gate)
 
 func _make_tile(it: Dictionary) -> Control:
 	var tile := Panel.new()
@@ -91,6 +126,7 @@ func _open(it: Dictionary) -> void:
 	sc.set_script(SHOWCASE)
 	sc.art_dir = it["dir"]
 	sc.mode = it["mode"]
+	sc.level = SETTINGS.get_level()
 	var am := Node.new()
 	am.name = "AudioManager"
 	am.set_script(AUDIO)

@@ -3,6 +3,7 @@ extends Control
 
 signal closed
 
+const MUSICLIST := preload("res://scripts/MusicList.gd")
 const SETTINGS := preload("res://scripts/Settings.gd")
 const LEVEL_NAMES := ["גילוי חופשי", "מצא אותו: 2 אפשרויות", "מצא אותו: 4 אפשרויות", "מצא אותו: 6 אפשרויות"]
 
@@ -71,15 +72,70 @@ func _on_answer(v: int) -> void:
 	else:
 		closed.emit()
 
+func _slider(v: float, cb: Callable) -> HSlider:
+	var s := HSlider.new()
+	s.min_value = 0.0
+	s.max_value = 1.0
+	s.step = 0.05
+	s.value = v
+	s.custom_minimum_size = Vector2(0, 56)
+	s.value_changed.connect(cb)
+	return s
+
+func _check(t: String, on: bool, cb: Callable) -> CheckButton:
+	var c := CheckButton.new()
+	c.text = t
+	c.button_pressed = on
+	c.add_theme_font_size_override("font_size", 32)
+	c.custom_minimum_size = Vector2(0, 64)
+	c.toggled.connect(cb)
+	return c
+
 func _show_settings() -> void:
 	_clear()
-	_box.add_child(_label("רמת משחק"))
+	_box.add_child(_label("הגדרות"))
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(0, 520)
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 14)
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(inner)
+	_box.add_child(sc)
+	inner.add_child(_label("עוצמת קול"))
+	inner.add_child(_slider(SETTINGS.volume(), func(v: float):
+		SETTINGS.set_v("audio", "volume", v)
+		SETTINGS.apply_audio()))
+	inner.add_child(_check("מוזיקת רקע", SETTINGS.music_on(), func(on: bool): SETTINGS.set_v("audio", "music", on)))
+	var ob := OptionButton.new()
+	ob.add_theme_font_size_override("font_size", 30)
+	ob.custom_minimum_size = Vector2(0, 64)
+	ob.add_item("מוזיקה: אקראי", 0)
+	var cur_t := str(SETTINGS.get_v("audio", "track", "random"))
+	var sel_i := 0
+	for k in MUSICLIST.TRACKS.size():
+		ob.add_item(MUSICLIST.TRACKS[k][1], k + 1)
+		if MUSICLIST.TRACKS[k][0] == cur_t:
+			sel_i = k + 1
+	ob.select(sel_i)
+	ob.item_selected.connect(func(ix: int):
+		SETTINGS.set_v("audio", "track", "random" if ix == 0 else MUSICLIST.TRACKS[ix - 1][0]))
+	inner.add_child(ob)
+	inner.add_child(_check("קריינות בעברית", SETTINGS.voice_on(), func(on: bool): SETTINGS.set_v("audio", "voice", on)))
+	inner.add_child(_label("רמת משחק"))
 	var cur: int = SETTINGS.get_level()
 	for i in range(LEVEL_NAMES.size()):
 		var t: String = LEVEL_NAMES[i]
 		if i == cur:
 			t = "✓ " + t
-		_box.add_child(_btn(t, _on_level.bind(i)))
+		inner.add_child(_btn(t, _on_level.bind(i)))
+	inner.add_child(_label("סטטיסטיקות"))
+	inner.add_child(_label("לחיצות: %d | בלונים שהתפוצצו: %d\nתשובות נכונות: %d | נגינות: %d" % [SETTINGS.stat("taps"), SETTINGS.stat("pops"), SETTINGS.stat("correct"), SETTINGS.stat("plays")]))
+	var rs := _btn("איפוס סטטיסטיקות", func():
+		for k in ["taps", "pops", "correct", "plays"]:
+			SETTINGS.set_v("stats", k, 0)
+		_show_settings())
+	inner.add_child(rs)
+	inner.add_child(_label("להורים: מומלץ לשחק יחד עם הילד, 10-15 דקות בכל פעם, ולחזור על שם החפץ בקול."))
 	_box.add_child(_btn("סגור", func(): closed.emit()))
 
 func _on_level(i: int) -> void:

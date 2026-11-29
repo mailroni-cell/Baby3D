@@ -52,3 +52,7 @@ func play_sound(model_name: String) -> void:
 		_player.stream = chosen
 		_player.play()
 		_timer.start()
+
+func stop_sound() -> void:
+	_timer.stop()
+	_player.stop()

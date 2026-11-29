@@ -48,11 +48,11 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color("#FFF8E7")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 28)
@@ -77,7 +77,9 @@ func _ready() -> void:
 		_names.sort()
 	_add_back_button()
 	get_viewport().size_changed.connect(_layout)
+	resized.connect(_layout)
 	_build_round()
+	_layout.call_deferred()
 
 func _build_round() -> void:
 	for t in _tiles:
@@ -118,7 +120,7 @@ func _make_prompt(n: String) -> Control:
 	tr.texture = load(_img(n))
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tr.offset_left = 10
 	tr.offset_top = 10
 	tr.offset_right = -10
@@ -150,7 +152,7 @@ func _make_tile(n: String, col: Color) -> Control:
 	tr.texture = load("%s/%s.png" % [art_dir, n])
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tr.offset_left = 14
 	tr.offset_top = 14
 	tr.offset_right = -14
@@ -166,7 +168,7 @@ func _make_color_tile(n: String, _col: Color) -> Control:
 	tr.texture = load(_img(n))
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tr.offset_left = 18
 	tr.offset_top = 18
 	tr.offset_right = -18
@@ -289,12 +291,12 @@ func _popout(tile: Control, n: String) -> void:
 		_over_tile.modulate.a = 1.0
 	var vp := get_viewport_rect().size
 	var ov := Control.new()
-	ov.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ov.z_index = 50
 	ov.mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ov.add_child(dim)
 	var tr := TextureRect.new()

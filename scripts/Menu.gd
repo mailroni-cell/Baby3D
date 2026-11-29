@@ -29,17 +29,17 @@ func _ready() -> void:
 	_music.volume_db = -12.0
 	add_child(_music)
 	_music.finished.connect(_on_music_end)
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_menu_root = Control.new()
-	_menu_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_menu_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_menu_root)
 	var bg := ColorRect.new()
 	bg.color = Color("#FFF8E7")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_menu_root.add_child(bg)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_menu_root.add_child(center)
 	_row = Control.new()
 	center.add_child(_row)
@@ -47,7 +47,9 @@ func _ready() -> void:
 		_tiles.append(_make_tile(it))
 	_add_gear()
 	get_viewport().size_changed.connect(_layout)
+	resized.connect(_layout)
 	_layout()
+	_layout.call_deferred()
 	_play_music("menu")
 
 func _add_gear() -> void:
@@ -115,7 +117,7 @@ func _make_tile(it: Dictionary) -> Control:
 		tr.texture = load(it["icon"])
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		tr.offset_left = 20
 		tr.offset_top = 20
 		tr.offset_right = -20

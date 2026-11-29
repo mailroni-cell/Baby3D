@@ -24,14 +24,14 @@ var _vo: Node
 var _gen := 0
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color("#FFF3D6")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	_field = Control.new()
 	center.add_child(_field)
@@ -48,7 +48,9 @@ func _ready() -> void:
 		i += 1
 	_add_back_button()
 	get_viewport().size_changed.connect(_layout)
+	resized.connect(_layout)
 	_layout()
+	_layout.call_deferred()
 
 func _make_tile(key: String, col: Color, idx: int) -> Control:
 	var tile := Panel.new()
@@ -62,7 +64,7 @@ func _make_tile(key: String, col: Color, idx: int) -> Control:
 	tr.texture = load("res://assets/instruments/%s.png" % key)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tr.offset_left = 14
 	tr.offset_top = 14
 	tr.offset_right = -14

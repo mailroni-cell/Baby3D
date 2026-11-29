@@ -37,7 +37,7 @@ var _vo: Node
 var _t := 0.0
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var gt := GradientTexture2D.new()
 	var gr := Gradient.new()
 	gr.colors = PackedColorArray([Color("#5FC4FF"), Color("#BFE9FF"), Color("#F2FBFF")])
@@ -48,7 +48,7 @@ func _ready() -> void:
 	var bg := TextureRect.new()
 	bg.texture = gt
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	_add_clouds()

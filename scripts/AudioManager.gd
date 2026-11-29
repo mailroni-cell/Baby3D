@@ -1,3 +1,4 @@
+# signed: Claude Sonnet 5.5 2026-11-29
 extends Node
 
 var _player: AudioStreamPlayer
@@ -17,8 +18,9 @@ func _ready() -> void:
 	if d == null:
 		return
 	d.list_dir_begin()
-	var fn: String = d.get_next()
-	while fn != "":
+	var raw: String = d.get_next()
+	while raw != "":
+		var fn: String = raw.trim_suffix(".import")
 		if not d.current_is_dir() and fn.get_extension().to_lower() in ["mp3", "wav", "ogg"]:
 			var st: AudioStream = load("res://assets/audio/" + fn) as AudioStream
 			if st != null:
@@ -27,7 +29,7 @@ func _ready() -> void:
 				elif st is AudioStreamOggVorbis:
 					st.loop = false
 				_streams[fn.get_basename().to_lower()] = st
-		fn = d.get_next()
+		raw = d.get_next()
 	d.list_dir_end()
 
 func play_sound(model_name: String) -> void:

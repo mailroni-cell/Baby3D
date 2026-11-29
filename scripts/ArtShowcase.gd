@@ -1,4 +1,4 @@
-# TipTop - ArtShowcase.gd - signed: Claude Sonnet 5.5 2026-11-28 v3
+# TipTop - ArtShowcase.gd - signed: Claude Sonnet 5.5 2026-11-29 v4
 extends Control
 
 const SETTINGS := preload("res://scripts/Settings.gd")
@@ -71,8 +71,9 @@ func _ready() -> void:
 		var dir := DirAccess.open(art_dir)
 		if dir:
 			for f in dir.get_files():
-				if f.ends_with(".png"):
-					_names.append(f.get_basename())
+				var fn := f.trim_suffix(".import")
+				if fn.ends_with(".png") and not _names.has(fn.get_basename()):
+					_names.append(fn.get_basename())
 		_names.sort()
 	_add_back_button()
 	get_viewport().size_changed.connect(_layout)

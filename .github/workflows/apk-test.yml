@@ -1,0 +1,49 @@
+name: apk-test
+on:
+  push:
+    branches: [apk-test]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GV: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Godot + templates
+        run: |
+          B=https://github.com/godotengine/godot-builds/releases/download/$GV
+          curl -sL -o g.zip $B/Godot_v${GV}_linux.x86_64.zip && unzip -q g.zip
+          curl -sL -o t.tpz $B/Godot_v${GV}_export_templates.tpz && unzip -q t.tpz 'templates/android*' 'templates/version.txt'
+          D=$HOME/.local/share/godot/export_templates/4.7.2.stable; mkdir -p $D; mv templates/* $D/
+          mv Godot_v${GV}_linux.x86_64 /usr/local/bin/godot 2>/dev/null || sudo mv Godot_v${GV}_linux.x86_64 /usr/local/bin/godot
+      - name: Android setup
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" "cmdline-tools;latest" >/dev/null || true
+          keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p $HOME/.config/godot
+          cat > $HOME/.config/godot/editor_settings-4.7.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$PWD/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          sed -i 's/^          //' $HOME/.config/godot/editor_settings-4.7.tres
+      - name: Export
+        run: |
+          godot --headless --import || true
+          mkdir -p build
+          godot --headless --export-debug Android build/TipTop.apk
+          ls -la build
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete tiptop-test -y --cleanup-tag || true
+          gh release create tiptop-test build/TipTop.apk --prerelease --title "TipTop test APK" --notes "temporary test build"

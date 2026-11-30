@@ -1,88 +1,243 @@
 [
-    {
-        "file": "cow.mp3",
-        "source": "BigSoundBank.com",
-        "id": "0546",
-        "license": "CC0"
-    },
-    {
-        "file": "horse.mp3",
-        "source": "BigSoundBank.com",
-        "id": "0863",
-        "license": "CC0"
-    },
-    {
-        "file": "cat.mp3",
-        "source": "BigSoundBank.com",
-        "id": "0494",
-        "license": "CC0"
-    },
-    {
-        "file": "dog.mp3",
-        "source": "BigSoundBank.com",
-        "id": "2352",
-        "license": "CC0"
-    },
-    {
-        "file": "duck.mp3",
-        "source": "BigSoundBank.com",
-        "id": "0276",
-        "license": "CC0"
-    },
-    {
-        "file": "car_horn.mp3",
-        "source": "BigSoundBank.com",
-        "id": "0257",
-        "license": "CC0"
-    },
-    {
-        "file": "pig.mp3",
-        "source": "BigSoundBank.com",
-        "id": "1658",
-        "license": "CC0"
-    },
-    {
-        "file": "sheep.mp3",
-        "source": "BigSoundBank.com",
-        "id": "2343",
-        "license": "CC0"
-    },
-    {
-        "file": "frog.mp3",
-        "source": "BigSoundBank.com",
-        "id": "0819",
-        "license": "CC0"
-    },
-    {
-        "file": "chick.mp3",
-        "source": "BigSoundBank.com",
-        "id": "0431",
-        "license": "CC0"
-    },
-    {
-        "file": "lion.mp3",
-        "source": "Freesound.org",
-        "id": "437980",
-        "author": "craigsmith",
-        "title": "G12-47-Lions Roaring",
-        "license": "CC0",
-        "note": "3s clip, edited"
-    },
-    {
-        "file": "elephant.mp3",
-        "source": "Freesound.org",
-        "id": "437949",
-        "author": "craigsmith",
-        "title": "G12-17-Elephant Trumpeting",
-        "license": "CC0",
-        "note": "3s clip, edited"
-    },
-    {
-        "file": "rabbit.mp3",
-        "source": "OpenGameArt.org",
-        "title": "Squeak toy sounds",
-        "author": "bart",
-        "license": "CC0",
-        "note": "squeak1+squeak3, edited"
-    }
+ {
+  "file": "cow.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0546",
+  "license": "CC0"
+ },
+ {
+  "file": "horse.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0863",
+  "license": "CC0"
+ },
+ {
+  "file": "cat.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0494",
+  "license": "CC0"
+ },
+ {
+  "file": "dog.mp3",
+  "source": "BigSoundBank.com",
+  "id": "2352",
+  "license": "CC0"
+ },
+ {
+  "file": "duck.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0276",
+  "license": "CC0"
+ },
+ {
+  "file": "car_horn.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0257",
+  "license": "CC0"
+ },
+ {
+  "file": "pig.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1658",
+  "license": "CC0"
+ },
+ {
+  "file": "sheep.mp3",
+  "source": "BigSoundBank.com",
+  "id": "2343",
+  "license": "CC0"
+ },
+ {
+  "file": "lion.mp3",
+  "source": "Freesound.org",
+  "id": "437980",
+  "author": "craigsmith",
+  "title": "G12-47-Lions Roaring",
+  "license": "CC0",
+  "note": "3s clip, edited"
+ },
+ {
+  "file": "elephant.mp3",
+  "source": "Freesound.org",
+  "id": "437949",
+  "author": "craigsmith",
+  "title": "G12-17-Elephant Trumpeting",
+  "license": "CC0",
+  "note": "3s clip, edited"
+ },
+ {
+  "file": "rabbit.mp3",
+  "source": "OpenGameArt.org",
+  "title": "Squeak toy sounds",
+  "author": "bart",
+  "license": "CC0",
+  "note": "squeak1+squeak3, edited"
+ },
+ {
+  "file": "frog.mp3",
+  "source": "Wikimedia Commons",
+  "id": "Single Frog Croak.oga",
+  "license": "CC BY-SA 4.0"
+ },
+ {
+  "file": "chick.mp3",
+  "source": "Wikimedia Commons",
+  "id": "Chicks and Cock Sound.ogg",
+  "license": "CC BY-SA 4.0"
+ },
+ {
+  "file": "objects/snd/dolphin.mp3",
+  "source": "Wikimedia Commons",
+  "id": "felixblume dolphin-screaming-underwater (161691)",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/kettle.mp3",
+  "source": "Wikimedia Commons",
+  "id": "WWS Whistlingkettle.ogg",
+  "license": "CC BY 4.0"
+ },
+ {
+  "file": "objects/snd/firetruck.mp3",
+  "source": "Wikimedia Commons",
+  "id": "WWS Fireenginesiren.ogg",
+  "license": "CC BY 4.0"
+ },
+ {
+  "file": "objects/snd/bus.mp3",
+  "source": "Wikimedia Commons",
+  "id": "WWS CityBusMANSG220horn.ogg",
+  "license": "CC BY 4.0"
+ },
+ {
+  "file": "objects/snd/ambulance.mp3",
+  "source": "Wikimedia Commons",
+  "id": "AmbulanceSound1.wav",
+  "license": "CC BY-SA 4.0"
+ },
+ {
+  "file": "objects/snd/tractor.mp3",
+  "source": "Wikimedia Commons",
+  "id": "WWS TractorUrsusC328driving.ogg",
+  "license": "CC BY 4.0"
+ },
+ {
+  "file": "objects/snd/rain.mp3",
+  "source": "Wikimedia Commons",
+  "id": "Rain against the window.ogg",
+  "license": "Public domain"
+ },
+ {
+  "file": "objects/snd/wave.mp3",
+  "source": "Wikimedia Commons",
+  "id": "Oceanwavescrushing.ogg",
+  "license": "CC BY 3.0"
+ },
+ {
+  "file": "objects/snd/rooster.mp3",
+  "source": "Wikimedia Commons",
+  "id": "Medium rooster crowing.ogg",
+  "license": "Public domain"
+ },
+ {
+  "file": "instruments/snd/maracas_*.mp3",
+  "source": "Wikimedia Commons",
+  "id": "Maracas.ogg",
+  "license": "Public domain"
+ },
+ {
+  "file": "firetruck",
+  "source": "Wikimedia Commons: WWS Fireenginesiren.ogg",
+  "license": "CC BY 4.0"
+ },
+ {
+  "file": "bus",
+  "source": "Wikimedia Commons: WWS CityBusMANSG220horn.ogg",
+  "license": "CC BY 4.0"
+ },
+ {
+  "file": "kettle",
+  "source": "Wikimedia Commons: WWS Whistlingkettle.ogg",
+  "license": "CC BY 4.0"
+ },
+ {
+  "file": "donkey",
+  "source": "Wikimedia Commons: 157763 felix-blume a-donkey-is-braying (CC0)",
+  "license": "CC0"
+ },
+ {
+  "file": "goat",
+  "source": "Wikimedia Commons: Herd of goats bleating.ogg",
+  "license": "Public domain"
+ },
+ {
+  "file": "washer",
+  "source": "Wikimedia Commons: Washing machine mid program.ogg",
+  "license": "Public domain"
+ },
+ {
+  "file": "toothbrush",
+  "source": "Wikimedia Commons: Electric-toothbrush.ogg",
+  "license": "free use"
+ },
+ {
+  "file": "thunder",
+  "source": "Wikimedia Commons: Thunder 01.ogg",
+  "license": "CC BY-SA 4.0"
+ },
+ {
+  "file": "water",
+  "source": "Wikimedia Commons: Bathtub water splashes.ogg",
+  "license": "Public domain"
+ },
+ {
+  "file": "stone",
+  "source": "Wikimedia Commons: Stone-dropping-6843.wav",
+  "license": "CC BY-SA 4.0"
+ },
+ {
+  "file": "wood",
+  "source": "Wikimedia Commons: Knocking on wood or door.ogg",
+  "license": "Public domain"
+ },
+ {
+  "file": "leaves",
+  "source": "Wikimedia Commons: Rustling leaves (Gravity Sound).wav",
+  "license": "CC BY 4.0"
+ },
+ {
+  "file": "sand",
+  "source": "Wikimedia Commons: Footstep on Gravel (Gravity Sound).mp3",
+  "license": "CC BY 4.0"
+ },
+ {
+  "file": "bubbles",
+  "source": "Wikimedia Commons: Bubble 01 nevit.ogg",
+  "license": "CC BY-SA 3.0"
+ },
+ {
+  "file": "accordion",
+  "source": "Wikimedia Commons: Plein jeu melodeon / Voix flute / Registre hautbois / Registre bandoneon",
+  "license": "CC BY-SA 4.0"
+ },
+ {
+  "file": "saxophone",
+  "source": "Wikimedia Commons: Lick Alto Sax.wav / Lick Tenor Sax.wav",
+  "license": "CC BY-SA 4.0"
+ },
+ {
+  "file": "triangle",
+  "source": "Wikimedia Commons: LatinTriangle.ogg",
+  "license": "Public domain"
+ },
+ {
+  "file": "objects/snd/vacuum.mp3",
+  "source": "Wikimedia Commons: Het aanstaan van een stofzuiger (Beeld en Geluid)",
+  "license": "see Commons file page"
+ },
+ {
+  "file": "mat/snd/puddle.mp3",
+  "source": "Wikimedia Commons: Drops of H2O.mp3",
+  "license": "see Commons file page"
+ }
 ]

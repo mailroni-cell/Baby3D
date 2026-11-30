@@ -3,14 +3,116 @@ extends RefCounted
 
 const PATH := "user://settings.cfg"
 
-static func get_level() -> int:
-	var cf := ConfigFile.new()
-	if cf.load(PATH) != OK:
-		return 0
-	return clampi(int(cf.get_value("game", "level", 0)), 0, 3)
-
-static func set_level(v: int) -> void:
+static func _cf() -> ConfigFile:
 	var cf := ConfigFile.new()
 	cf.load(PATH)
-	cf.set_value("game", "level", clampi(v, 0, 3))
+	return cf
+
+static func get_v(sec: String, key: String, def: Variant) -> Variant:
+	return _cf().get_value(sec, key, def)
+
+static func set_v(sec: String, key: String, v: Variant) -> void:
+	var cf := _cf()
+	cf.set_value(sec, key, v)
+	cf.save(PATH)
+
+static func get_level() -> int:
+	return clampi(int(get_v("game", "level", 0)), 0, 3)
+
+static func set_level(v: int) -> void:
+	set_v("game", "level", clampi(v, 0, 3))
+
+static func volume() -> float:
+	return clampf(float(get_v("audio", "volume", 1.0)), 0.0, 1.0)
+
+static func music_on() -> bool:
+	return bool(get_v("audio", "music", true))
+
+static func voice_on() -> bool:
+	return bool(get_v("audio", "voice", true))
+
+static func music_vol() -> float:
+	return clampf(float(get_v("audio", "music_vol", 0.7)), 0.0, 1.0)
+
+static func voice_vol() -> float:
+	return clampf(float(get_v("audio", "voice_vol", 1.0)), 0.0, 1.0)
+
+static func apply_audio() -> void:
+	var v := volume()
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.0001)))
+	AudioServer.set_bus_mute(0, v <= 0.001)
+
+static func age_months() -> int:
+	return clampi(int(get_v("child", "months", 18)), 6, 72)
+
+static func age_bucket() -> String:
+	var m := age_months()
+	if m < 12:
+		return "a0"
+	if m < 24:
+		return "a1"
+	if m < 36:
+		return "a2"
+	return "a3"
+
+static func today() -> String:
+	var d := Time.get_date_dict_from_system()
+	return "%04d%02d%02d" % [d["year"], d["month"], d["day"]]
+
+static func bump(key: String) -> void:
+	var cf := _cf()
+	cf.set_value("stats", key, int(cf.get_value("stats", key, 0)) + 1)
+	var bk := "%s_%s" % [age_bucket(), key]
+	cf.set_value("stats", bk, int(cf.get_value("stats", bk, 0)) + 1)
+	var dk := "d%s" % today()
+	cf.set_value("daily", dk, int(cf.get_value("daily", dk, 0)) + 1)
+	var hk := "h%02d" % Time.get_datetime_dict_from_system()["hour"]
+	cf.set_value("hourly", hk, int(cf.get_value("hourly", hk, 0)) + 1)
+	cf.save(PATH)
+
+static func week_total() -> int:
+	var cf := _cf()
+	var t := 0
+	var now := int(Time.get_unix_time_from_system())
+	for i in 7:
+		var d := Time.get_date_dict_from_unix_time(now - i * 86400)
+		t += int(cf.get_value("daily", "d%04d%02d%02d" % [d["year"], d["month"], d["day"]], 0))
+	return t
+
+static func today_total() -> int:
+	return int(get_v("daily", "d%s" % today(), 0))
+
+static func bucket_stat(b: String, key: String) -> int:
+	return int(get_v("stats", "%s_%s" % [b, key], 0))
+
+static func limit_min() -> int:
+	return int(get_v("child", "limit", 0))
+
+static func add_screen_sec(sec: float) -> void:
+	var dk := "t%s" % today()
+	set_v("daily", dk, float(get_v("daily", dk, 0.0)) + sec)
+
+static func stat(key: String) -> int:
+	return int(get_v("stats", key, 0))
+
+static func day_count(ago: int) -> int:
+	var d := Time.get_date_dict_from_unix_time(int(Time.get_unix_time_from_system()) - ago * 86400)
+	return int(get_v("daily", "d%04d%02d%02d" % [d["year"], d["month"], d["day"]], 0))
+
+static func day_label(ago: int) -> String:
+	var d := Time.get_date_dict_from_unix_time(int(Time.get_unix_time_from_system()) - ago * 86400)
+	return "%02d/%02d" % [d["day"], d["month"]]
+
+static func day_minutes(ago: int) -> int:
+	var d := Time.get_date_dict_from_unix_time(int(Time.get_unix_time_from_system()) - ago * 86400)
+	return int(float(get_v("daily", "t%04d%02d%02d" % [d["year"], d["month"], d["day"]], 0.0)) / 60.0)
+
+static func hour_count(h: int) -> int:
+	return int(get_v("hourly", "h%02d" % h, 0))
+
+static func reset_stats() -> void:
+	var cf := _cf()
+	for sec in ["stats", "daily", "hourly"]:
+		if cf.has_section(sec):
+			cf.erase_section(sec)
 	cf.save(PATH)

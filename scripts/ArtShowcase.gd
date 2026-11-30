@@ -1,18 +1,30 @@
-# TipTop - ArtShowcase.gd - signed: Claude Sonnet 5.5 2026-11-28
+# TipTop - ArtShowcase.gd - signed: Claude Sonnet 5.5 2026-11-29 v5
 extends Control
+
+const SETTINGS := preload("res://scripts/Settings.gd")
+const UI := preload("res://scripts/UiButtons.gd")
 
 signal back_pressed
 
-const PALETTE := ["#FFD6E0", "#D6EEFF", "#FFF1B8", "#D8F5C9", "#E6D9FF", "#FFE0C2"]
+const PALETTE := ["#FFB8CE", "#A8DBFF", "#FFE57A", "#B4F09C", "#CDB6FF", "#FFC48F"]
 const COLORS := {
-	"red": "#F0383C", "blue": "#2F7DE1", "yellow": "#FFD21F", "green": "#3DBE4F",
-	"orange": "#FF8A1F", "purple": "#9B5DE5", "pink": "#FF6FB5", "brown": "#8B5A2B",
+	"red": "#FF1F3D", "blue": "#1565FF", "yellow": "#FFE000", "green": "#18D32B",
+	"orange": "#FF7A00", "purple": "#A020F0", "pink": "#FF3CAC", "brown": "#8B4A1E",
+	"black": "#17171C", "white": "#FFFFFF", "turquoise": "#00D9C8", "gray": "#8E94A0", "lightblue": "#5CC8FF",
+	"lime": "#A6FF00", "maroon": "#6B0F1A",
 }
 
 const OPTIONS := [0, 2, 4, 6]
+const FX := preload("res://scripts/Fx.gd")
+const BG := preload("res://scripts/Bg.gd")
+const LIFE := preload("res://scripts/Life.gd")
+const VOICE := preload("res://scripts/Voice.gd")
+const ANIMALS := ["cat", "cow", "pig", "dog", "horse", "duck", "sheep", "frog", "chick", "lion", "elephant", "rabbit", "rooster", "donkey", "goat"]
 const HEB := {
 	"red": "אדום", "blue": "כחול", "yellow": "צהוב", "green": "ירוק", "orange": "כתום",
 	"purple": "סגול", "pink": "ורוד", "brown": "חום",
+	"black": "שחור", "white": "לבן", "turquoise": "טורקיז", "gray": "אפור", "lightblue": "תכלת", "lime": "ליים", "maroon": "בורדו",
+	"oval": "אליפסה", "rectangle": "מלבן", "diamond": "מעוין", "crescent": "סהר", "hexagon": "משושה",
 	"circle": "עיגול", "square": "ריבוע", "triangle": "משולש", "star": "כוכב", "heart": "לב",
 	"cat": "חתול", "cow": "פרה", "pig": "חזיר", "dog": "כלב", "horse": "סוס", "duck": "ברווז",
 	"sheep": "כבשה", "frog": "צפרדע", "chick": "אפרוח", "lion": "אריה", "elephant": "פיל", "rabbit": "ארנב",
@@ -21,46 +33,35 @@ const HEB := {
 var art_dir := "res://assets/art"
 var mode := "images"
 var level := 0
-var _grid: GridContainer
+var _grid: Control
 var _prompt_holder: CenterContainer
 var _tiles: Array = []
 var _names: Array = []
 var _target := ""
 var _locked := false
 var _audio: Node
-var _word: Label
-var _voice := ""
+var _vo: Node
+var _gen := 0
+var _over: Control
+var _over_tile: Control
 
 func _ready() -> void:
 	_audio = get_node_or_null("AudioManager")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = Color("#FFF8E7")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
+	BG.build(self, false, 3, 8)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 20)
+	box.add_theme_constant_override("separation", 28)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(box)
 	_prompt_holder = CenterContainer.new()
 	box.add_child(_prompt_holder)
-	_word = Label.new()
-	_word.add_theme_font_size_override("font_size", 64)
-	_word.add_theme_color_override("font_color", Color("#5B4A3A"))
-	_word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_word.custom_minimum_size = Vector2(0, 80)
-	box.add_child(_word)
-	for lang in ["he", "iw"]:
-		var vs: PackedStringArray = DisplayServer.tts_get_voices_for_language(lang)
-		if vs.size() > 0:
-			_voice = vs[0]
-			break
-	_grid = GridContainer.new()
-	_grid.add_theme_constant_override("h_separation", 24)
-	_grid.add_theme_constant_override("v_separation", 24)
+	_vo = Node.new()
+	_vo.set_script(VOICE)
+	add_child(_vo)
+	_grid = Control.new()
 	box.add_child(_grid)
 	if mode == "colors":
 		_names = COLORS.keys()
@@ -68,12 +69,15 @@ func _ready() -> void:
 		var dir := DirAccess.open(art_dir)
 		if dir:
 			for f in dir.get_files():
-				if f.ends_with(".png"):
-					_names.append(f.get_basename())
+				var fn := f.trim_suffix(".import")
+				if fn.ends_with(".png") and not _names.has(fn.get_basename()):
+					_names.append(fn.get_basename())
 		_names.sort()
 	_add_back_button()
 	get_viewport().size_changed.connect(_layout)
+	resized.connect(_layout)
 	_build_round()
+	_layout.call_deferred()
 
 func _build_round() -> void:
 	for t in _tiles:
@@ -84,6 +88,7 @@ func _build_round() -> void:
 		_prompt_holder.remove_child(c)
 		c.queue_free()
 	_locked = false
+	_prompt_holder.visible = level > 0
 	var shown: Array = _names.duplicate()
 	if level > 0:
 		shown.shuffle()
@@ -109,59 +114,36 @@ func _make_prompt(n: String) -> Control:
 	sb.shadow_size = 8
 	p.add_theme_stylebox_override("panel", sb)
 	p.custom_minimum_size = Vector2(120, 120)
-	if mode == "colors":
-		var ball := Panel.new()
-		var sb2 := StyleBoxFlat.new()
-		sb2.bg_color = Color(COLORS[n])
-		sb2.set_corner_radius_all(400)
-		ball.add_theme_stylebox_override("panel", sb2)
-		ball.set_anchors_preset(Control.PRESET_FULL_RECT)
-		ball.offset_left = 16
-		ball.offset_top = 16
-		ball.offset_right = -16
-		ball.offset_bottom = -16
-		ball.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		p.add_child(ball)
-	else:
-		var tr := TextureRect.new()
-		tr.texture = load("%s/%s.png" % [art_dir, n])
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
-		tr.offset_left = 10
-		tr.offset_top = 10
-		tr.offset_right = -10
-		tr.offset_bottom = -10
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		p.add_child(tr)
+	var tr := TextureRect.new()
+	tr.texture = load(_img(n))
+	LIFE.glint(tr, 0.5, 0.0)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tr.offset_left = 10
+	tr.offset_top = 10
+	tr.offset_right = -10
+	tr.offset_bottom = -10
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(tr)
 	p.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			_speak(_target))
 	return p
 
 func _add_back_button() -> void:
-	var b := Button.new()
-	b.text = "‹"
-	b.add_theme_font_size_override("font_size", 56)
-	b.custom_minimum_size = Vector2(84, 84)
-	b.position = Vector2(16, 16)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#FF8FB1")
-	sb.set_corner_radius_all(42)
-	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_stylebox_override("hover", sb)
-	b.add_theme_stylebox_override("pressed", sb)
-	b.add_theme_color_override("font_color", Color.WHITE)
-	b.pressed.connect(func(): back_pressed.emit())
-	add_child(b)
+	UI.home(self, func(): back_pressed.emit())
 
 func _base_tile(col: Color) -> Panel:
 	var tile := Panel.new()
 	var sb := StyleBoxFlat.new()
+	col.a = 0.92
 	sb.bg_color = col
 	sb.set_corner_radius_all(44)
-	sb.shadow_color = Color(0, 0, 0, 0.15)
-	sb.shadow_size = 10
+	sb.border_color = Color(1, 1, 1, 0.95)
+	sb.set_border_width_all(6)
+	sb.shadow_color = Color(0, 0, 0, 0.18)
+	sb.shadow_size = 12
 	tile.add_theme_stylebox_override("panel", sb)
 	_grid.add_child(tile)
 	return tile
@@ -172,7 +154,7 @@ func _make_tile(n: String, col: Color) -> Control:
 	tr.texture = load("%s/%s.png" % [art_dir, n])
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tr.offset_left = 14
 	tr.offset_top = 14
 	tr.offset_right = -14
@@ -182,58 +164,60 @@ func _make_tile(n: String, col: Color) -> Control:
 	tile.gui_input.connect(_on_tile_input.bind(tile, n))
 	return tile
 
-func _make_color_tile(n: String, col: Color) -> Control:
-	var tile := _base_tile(Color("#FFFFFF"))
-	var ball := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = col
-	sb.set_corner_radius_all(400)
-	sb.shadow_color = col.darkened(0.3)
-	sb.shadow_size = 6
-	ball.add_theme_stylebox_override("panel", sb)
-	ball.set_anchors_preset(Control.PRESET_FULL_RECT)
-	ball.offset_left = 22
-	ball.offset_top = 22
-	ball.offset_right = -22
-	ball.offset_bottom = -22
-	ball.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.add_child(ball)
-	var shine := Panel.new()
-	var sb2 := StyleBoxFlat.new()
-	sb2.bg_color = Color(1, 1, 1, 0.45)
-	sb2.set_corner_radius_all(200)
-	shine.add_theme_stylebox_override("panel", sb2)
-	shine.anchor_left = 0.2
-	shine.anchor_top = 0.16
-	shine.anchor_right = 0.42
-	shine.anchor_bottom = 0.3
-	shine.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ball.add_child(shine)
+func _make_color_tile(n: String, _col: Color) -> Control:
+	var tile := _base_tile(Color("#EDF1F7"))
+	var tr := TextureRect.new()
+	tr.texture = load(_img(n))
+	LIFE.glint(tr, 0.5, 0.0)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tr.offset_left = 18
+	tr.offset_top = 18
+	tr.offset_right = -18
+	tr.offset_bottom = -18
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(tr)
 	tile.gui_input.connect(_on_tile_input.bind(tile, n))
 	return tile
 
+func _img(n: String) -> String:
+	if mode == "colors":
+		return "res://assets/balls/%s.png" % n
+	return "%s/%s.png" % [art_dir, n]
+
 func _layout() -> void:
 	var vp := get_viewport_rect().size
-	var reserve := 200.0 if level == 0 else 340.0
+	var gap := 24.0
+	var reserve := 150.0 if level == 0 else 330.0
 	var n: int = max(_tiles.size(), 1)
 	var best_s := 0.0
 	var best_c := 1
 	for c in range(1, n + 1):
 		var r := int(ceil(float(n) / c))
-		var cand: float = min((vp.x - 60.0) / c - 24.0, (vp.y - reserve) / r - 24.0)
+		var cand: float = min((vp.x - 80.0) / c - gap, (vp.y - reserve) / r - gap)
 		if cand > best_s:
 			best_s = cand
 			best_c = c
-	_grid.columns = best_c
-	var s: float = max(best_s, 120.0)
-	for t in _tiles:
+	var s: float = clampf(best_s, 110.0, 420.0)
+	var rows := int(ceil(float(n) / best_c))
+	_grid.custom_minimum_size = Vector2(best_c * s + (best_c - 1) * gap, rows * s + (rows - 1) * gap)
+	var width := _grid.custom_minimum_size.x
+	for i in _tiles.size():
+		var t: Control = _tiles[i]
+		var row := i / best_c
+		var in_row: int = mini(best_c, _tiles.size() - row * best_c)
+		var rw := in_row * s + (in_row - 1) * gap
+		var col := i % best_c
+		t.size = Vector2(s, s)
 		t.custom_minimum_size = Vector2(s, s)
+		t.position = Vector2((width - rw) / 2.0 + col * (s + gap), row * (s + gap))
 		t.pivot_offset = Vector2(s, s) / 2.0
 
 func _on_tile_input(ev: InputEvent, tile: Control, n: String) -> void:
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 		if level == 0:
-			_bounce(tile)
+			_reveal(tile, n)
 			_speak(n)
 		else:
 			_answer(tile, n)
@@ -242,8 +226,9 @@ func _answer(tile: Control, n: String) -> void:
 	if _locked:
 		return
 	if n == _target:
+		SETTINGS.bump("correct")
 		_locked = true
-		_bounce(tile)
+		_reveal(tile, n)
 		_speak(n)
 		await get_tree().create_timer(1.6).timeout
 		if is_inside_tree():
@@ -252,13 +237,23 @@ func _answer(tile: Control, n: String) -> void:
 		_shake(tile)
 
 func _speak(n: String) -> void:
+	SETTINGS.bump("taps")
+	_gen += 1
+	var g := _gen
+	_vo.stop_all()
+	if _audio:
+		_audio.stop_sound()
 	var w: String = HEB.get(n, "")
-	_word.text = w
-	if _audio and mode != "colors" and not art_dir.contains("shapes"):
-		_audio.play_sound(n)
-	elif _voice != "" and w != "":
-		DisplayServer.tts_stop()
-		DisplayServer.tts_speak(w, _voice, 100, 1.0, 0.85, 0, true)
+	if n in ANIMALS:
+		if _vo.can_say(n):
+			_vo.say(n, w)
+			get_tree().create_timer(1.1).timeout.connect(func():
+				if is_inside_tree() and _audio and g == _gen:
+					_audio.play_sound(n))
+		elif _audio:
+			_audio.play_sound(n)
+	else:
+		_vo.say(n, w)
 
 func _shake(tile: Control) -> void:
 	var tw := create_tween()
@@ -268,7 +263,85 @@ func _shake(tile: Control) -> void:
 
 func _bounce(tile: Control) -> void:
 	tile.z_index = 10
+	FX.burst(self, tile.global_position + tile.size / 2.0, Color(["#FF6FB5", "#FFD21F", "#3DBE4F", "#2F7DE1", "#FF8A1F"].pick_random()), 10)
 	var tw := create_tween()
-	tw.tween_property(tile, "scale", Vector2(1.18, 1.18), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(tile, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	tw.tween_callback(func(): tile.z_index = 0)
+	match randi() % 3:
+		0:
+			tw.tween_property(tile, "scale", Vector2(1.25, 1.25), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(tile, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		1:
+			tw.tween_property(tile, "scale", Vector2(1.2, 1.2), 0.1)
+			tw.tween_property(tile, "rotation", TAU, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(tile, "scale", Vector2.ONE, 0.25)
+		_:
+			tw.tween_property(tile, "scale", Vector2(1.12, 1.12), 0.08)
+			for a in [0.2, -0.2, 0.15, -0.15, 0.0]:
+				tw.tween_property(tile, "rotation", a, 0.08)
+			tw.tween_property(tile, "scale", Vector2.ONE, 0.15)
+	tw.tween_callback(func():
+		tile.z_index = 0
+		tile.rotation = 0.0)
+
+func _reveal(tile: Control, n: String) -> void:
+	if mode == "colors" or art_dir.ends_with("shapes"):
+		_popout(tile, n)
+	else:
+		_bounce(tile)
+
+func _popout(tile: Control, n: String) -> void:
+	if _over and is_instance_valid(_over):
+		_over.queue_free()
+		_over_tile.modulate.a = 1.0
+	var vp := get_viewport_rect().size
+	var ov := Control.new()
+	ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ov.z_index = 50
+	ov.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ov.add_child(dim)
+	var tr := TextureRect.new()
+	tr.texture = load(_img(n))
+	LIFE.glint(tr, 0.5, 0.0)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var s0 := tile.size
+	var p0 := tile.global_position
+	tr.size = s0
+	tr.position = p0
+	ov.add_child(tr)
+	add_child(ov)
+	_over = ov
+	_over_tile = tile
+	tile.modulate.a = 0.0
+	var big := minf(vp.x, vp.y) * 0.72
+	var target := (vp - Vector2(big, big)) / 2.0
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(tr, "size", Vector2(big, big), 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(tr, "position", target, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(dim, "color:a", 0.5, 0.3)
+	FX.burst(ov, vp / 2.0, Color(["#FF3CAC", "#FFE000", "#18D32B", "#1565FF", "#FF7A00"].pick_random()), 14)
+	var done := func():
+		if not is_instance_valid(ov) or ov.has_meta("c"):
+			return
+		ov.set_meta("c", true)
+		var t2 := create_tween()
+		t2.set_parallel(true)
+		t2.tween_property(tr, "size", s0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		t2.tween_property(tr, "position", p0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		t2.tween_property(dim, "color:a", 0.0, 0.35)
+		t2.chain().tween_callback(func():
+			if is_instance_valid(tile):
+				tile.modulate.a = 1.0
+			if is_instance_valid(ov):
+				ov.queue_free())
+	ov.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			done.call())
+	get_tree().create_timer(2.2).timeout.connect(func():
+		if is_instance_valid(ov) and _over == ov:
+			done.call())

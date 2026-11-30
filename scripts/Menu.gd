@@ -1,117 +1,167 @@
-# TipTop - Menu.gd - signed: Claude Sonnet 5.5 2026-11-28
+# TipTop - Menu.gd - signed: Claude Sonnet 5.5 2026-11-29 v6
 extends Control
 
 const SHOWCASE := preload("res://scripts/ArtShowcase.gd")
 const AUDIO := preload("res://scripts/AudioManager.gd")
 const SETTINGS := preload("res://scripts/Settings.gd")
 const GATE := preload("res://scripts/ParentGate.gd")
+const UI := preload("res://scripts/UiButtons.gd")
+const BALLOONS := preload("res://scripts/Balloons.gd")
+const MUSICLIST := preload("res://scripts/MusicList.gd")
+const INSTRUMENTS := preload("res://scripts/Instruments.gd")
+const OBJECTS := preload("res://scripts/Objects.gd")
+const FLOATERS := preload("res://scripts/Floaters.gd")
+const GAMES := preload("res://scripts/Games.gd")
+const BG := preload("res://scripts/Bg.gd")
+const REST := preload("res://scripts/Rest.gd")
+const FANCY := preload("res://scripts/Fancy.gd")
+const LIFE := preload("res://scripts/Life.gd")
+const I18N := preload("res://scripts/I18N.gd")
 const ITEMS := [
-	{"key": "animals", "dir": "res://assets/art", "mode": "images", "icon": "res://assets/art/lion.png", "col": "#FFE0C2"},
-	{"key": "shapes", "dir": "res://assets/shapes", "mode": "images", "icon": "res://assets/shapes/star.png", "col": "#D6EEFF"},
-	{"key": "colors", "dir": "", "mode": "colors", "icon": "", "col": "#E6D9FF"},
+	{"key": "animals", "mode": "animals", "icon": "res://assets/art/lion.png", "col": "#FFD9B0"},
+	{"key": "numbers", "mode": "numbers", "icon": "res://assets/ui/blocks.png", "col": "#FFE9A8"},
+	{"key": "shapes", "mode": "shapes", "icon": "res://assets/shapes/star.png", "col": "#CDEBFF"},
+	{"key": "materials", "mode": "mat", "icon": "res://assets/mat/water.png", "col": "#D8EEFF"},
+	{"key": "instruments", "mode": "instruments", "icon": "res://assets/instruments/xylophone.png", "col": "#FFF0B8"},
+	{"key": "objects", "mode": "objects", "icon": "res://assets/objects/car.png", "col": "#D6F5C2"},
+	{"key": "food", "mode": "food", "icon": "res://assets/ui/basket.png", "col": "#FFD6E0"},
+	{"key": "games", "mode": "games", "icon": "res://assets/ui/puzzle.png", "col": "#E4D7FF"},
 ]
 
-var _row: HBoxContainer
+const SHAPES := ["circle", "square", "triangle", "star", "heart", "oval", "rectangle", "diamond", "crescent", "hexagon"]
+var _row: Control
 var _menu_root: Control
 var _tiles: Array = []
-var _hold: Timer
+var _used := 0.0
+var _flush := 0.0
+var _resting := false
+var _lang := ""
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var th := Theme.new()
+	th.default_font = load("res://assets/fonts/SecularOne-Regular.ttf")
+	get_window().theme = th
+	SETTINGS.apply_audio()
+	get_tree().set_quit_on_go_back(false)
+	get_tree().set_auto_accept_quit(false)
+	_lang = I18N.lang()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_menu_root = Control.new()
-	_menu_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_menu_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_menu_root)
-	var bg := ColorRect.new()
-	bg.color = Color("#FFF8E7")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_menu_root.add_child(bg)
+	BG.build(_menu_root, true, 3, 10, false)
+	_build_header(_menu_root)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.offset_top = 170.0
+	center.offset_bottom = -90.0
 	_menu_root.add_child(center)
-	_row = HBoxContainer.new()
-	_row.add_theme_constant_override("separation", 36)
+	_row = Control.new()
 	center.add_child(_row)
 	for it in ITEMS:
 		_tiles.append(_make_tile(it))
 	_add_gear()
 	get_viewport().size_changed.connect(_layout)
+	resized.connect(_layout)
 	_layout()
+	_layout.call_deferred()
+	_play_music("menu")
 
 func _add_gear() -> void:
-	var g := Button.new()
-	g.text = "⚙"
-	g.add_theme_font_size_override("font_size", 40)
+	var g := UI.make("gear", 78.0, Callable())
 	g.anchor_left = 1.0
 	g.anchor_right = 1.0
-	g.offset_left = -96.0
-	g.offset_right = -16.0
-	g.offset_top = 16.0
-	g.offset_bottom = 96.0
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#E6E0D0")
-	sb.set_corner_radius_all(40)
-	for s in ["normal", "hover", "pressed"]:
-		g.add_theme_stylebox_override(s, sb)
-	g.add_theme_color_override("font_color", Color("#8A8372"))
-	_hold = Timer.new()
-	_hold.one_shot = true
-	_hold.wait_time = 1.5
-	_hold.timeout.connect(_open_gate)
-	add_child(_hold)
-	g.button_down.connect(_hold.start)
-	g.button_up.connect(_hold.stop)
+	g.anchor_top = 1.0
+	g.anchor_bottom = 1.0
+	g.offset_left = -92.0
+	g.offset_right = -14.0
+	g.offset_top = -92.0
+	g.offset_bottom = -14.0
+	g.pressed.connect(_open_gate)
 	_menu_root.add_child(g)
+
+func _play_music(key: String, force := false) -> void:
+	if key == "":
+		MusicBus.stop()
+	elif force:
+		MusicBus.restart()
+	else:
+		MusicBus.start()
 
 func _open_gate() -> void:
 	var gate: Control = Control.new()
 	gate.set_script(GATE)
-	gate.closed.connect(func(): gate.queue_free())
+	gate.closed.connect(func():
+		gate.queue_free()
+		if I18N.lang() != _lang:
+			get_tree().reload_current_scene()
+		else:
+			MusicBus.start())
 	add_child(gate)
 
 func _make_tile(it: Dictionary) -> Control:
 	var tile := Panel.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(it["col"])
+	var col := Color(it["col"])
+	col.a = 0.9
+	sb.bg_color = col
 	sb.set_corner_radius_all(56)
-	sb.shadow_color = Color(0, 0, 0, 0.18)
-	sb.shadow_size = 14
+	sb.border_color = Color(1, 1, 1, 0.95)
+	sb.set_border_width_all(8)
+	sb.shadow_color = Color(0, 0, 0, 0.22)
+	sb.shadow_size = 16
+	sb.shadow_offset = Vector2(0, 8)
 	tile.add_theme_stylebox_override("panel", sb)
-	if it["icon"] != "":
-		var tr := TextureRect.new()
-		tr.texture = load(it["icon"])
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
-		tr.offset_left = 20
-		tr.offset_top = 20
-		tr.offset_right = -20
-		tr.offset_bottom = -20
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.add_child(tr)
-	else:
-		var cols := ["#F0383C", "#2F7DE1", "#FFD21F", "#3DBE4F"]
-		for i in range(4):
-			var d := Panel.new()
-			var s2 := StyleBoxFlat.new()
-			s2.bg_color = Color(cols[i])
-			s2.set_corner_radius_all(300)
-			d.add_theme_stylebox_override("panel", s2)
-			d.anchor_left = 0.12 + 0.4 * (i % 2)
-			d.anchor_top = 0.12 + 0.4 * (i / 2)
-			d.anchor_right = d.anchor_left + 0.36
-			d.anchor_bottom = d.anchor_top + 0.36
-			d.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			tile.add_child(d)
+	var tr := TextureRect.new()
+	tr.texture = load(it["icon"])
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tr.offset_left = 22
+	tr.offset_top = 16
+	tr.offset_right = -22
+	tr.offset_bottom = -78
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(tr)
+	var nl := FANCY.make(I18N.t(it["key"]), 40, tile)
+	nl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	nl.offset_top = -82.0
+	nl.offset_bottom = -8.0
+	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.gui_input.connect(_on_input.bind(tile, it))
 	_row.add_child(tile)
+	LIFE.alive(tr, 0.45, 0.0, 2.0)
+	var bob := tr.create_tween().set_loops()
+	var ph := 1.4 + randf() * 0.8
+	tr.resized.connect(func(): tr.pivot_offset = tr.size / 2.0)
+	bob.tween_property(tr, "scale", Vector2(1.05, 1.05), ph).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	bob.tween_property(tr, "scale", Vector2.ONE, ph).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	return tile
 
 func _layout() -> void:
 	var vp := get_viewport_rect().size
-	var s: float = max(min((vp.x - 80.0) / 3.0 - 36.0, vp.y - 120.0), 120.0)
-	for t in _tiles:
+	var gap := 44.0
+	var n: int = _tiles.size()
+	var best_s := 0.0
+	var best_c := 1
+	for c in range(1, n + 1):
+		var r := int(ceil(float(n) / c))
+		var cand: float = min((vp.x - 80.0) / c - gap, (vp.y - 250.0) / r - gap)
+		if cand > best_s:
+			best_s = cand
+			best_c = c
+	var s: float = clampf(best_s, 120.0, 360.0)
+	var rows := int(ceil(float(n) / best_c))
+	_row.custom_minimum_size = Vector2(best_c * s + (best_c - 1) * gap, rows * s + (rows - 1) * gap)
+	var width := _row.custom_minimum_size.x
+	for i in n:
+		var t: Control = _tiles[i]
+		var row := i / best_c
+		var in_row: int = mini(best_c, n - row * best_c)
+		var rw := in_row * s + (in_row - 1) * gap
+		t.size = Vector2(s, s)
 		t.custom_minimum_size = Vector2(s, s)
+		t.position = Vector2((width - rw) / 2.0 + (i % best_c) * (s + gap), row * (s + gap))
 		t.pivot_offset = Vector2(s, s) / 2.0
 
 func _on_input(ev: InputEvent, tile: Control, it: Dictionary) -> void:
@@ -121,18 +171,106 @@ func _on_input(ev: InputEvent, tile: Control, it: Dictionary) -> void:
 		tw.tween_property(tile, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 		tw.tween_callback(func(): _open(it))
 
-func _open(it: Dictionary) -> void:
-	var sc: Control = Control.new()
-	sc.set_script(SHOWCASE)
-	sc.art_dir = it["dir"]
-	sc.mode = it["mode"]
-	sc.level = SETTINGS.get_level()
-	var am := Node.new()
-	am.name = "AudioManager"
-	am.set_script(AUDIO)
-	sc.add_child(am)
-	sc.back_pressed.connect(func():
-		sc.queue_free()
-		_menu_root.visible = true)
+func _launch(node: Control, music_db := -14.0) -> void:
+	_play_music("screen")
+	MusicBus.set_base(music_db)
+	node.back_pressed.connect(func():
+		node.queue_free()
+		_menu_root.visible = true
+		MusicBus.set_base(-14.0)
+		_play_music("menu"))
 	_menu_root.visible = false
-	add_child(sc)
+	add_child(node)
+
+func _open(it: Dictionary) -> void:
+	var m: String = it["mode"]
+	if m == "instruments":
+		var ins := Control.new()
+		ins.set_script(INSTRUMENTS)
+		_launch(ins, -22.0)
+	elif m == "objects" or m == "food" or m == "mat":
+		var ob := Control.new()
+		ob.set_script(OBJECTS)
+		ob.catalog = m
+		_launch(ob)
+	elif m == "balloons":
+		var bl := Control.new()
+		bl.set_script(BALLOONS)
+		_launch(bl)
+	elif m == "games":
+		var gm := Control.new()
+		gm.set_script(GAMES)
+		_launch(gm)
+	elif m == "numbers" or m == "shapes":
+		var fl := Control.new()
+		fl.set_script(FLOATERS)
+		var arr: Array = []
+		if m == "numbers":
+			for n in range(1, 11):
+				arr.append({"tex": "res://assets/numbers/%d.png" % n, "voice": "num_%d" % n, "text": "", "count": n})
+			fl.stars = true
+			fl.stat_key = "taps"
+		else:
+			for k in SHAPES:
+				arr.append({"tex": "res://assets/shapes/%s.png" % k, "voice": k, "text": I18N.t(k)})
+		fl.items = arr
+		_launch(fl)
+	else:
+		var sc: Control = Control.new()
+		sc.set_script(SHOWCASE)
+		sc.art_dir = "res://assets/art"
+		sc.mode = "images"
+		sc.level = SETTINGS.get_level()
+		var am := Node.new()
+		am.name = "AudioManager"
+		am.set_script(AUDIO)
+		sc.add_child(am)
+		_launch(sc)
+
+func _build_header(parent: Control) -> void:
+	var t := TextureRect.new()
+	t.texture = load("res://assets/ui/title.png")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	t.offset_top = 14.0
+	t.offset_bottom = 160.0
+	t.offset_left = 150.0
+	t.offset_right = -230.0
+	t.resized.connect(func(): t.pivot_offset = t.size / 2.0)
+	LIFE.alive(t, 0.9, 0.03, 3.0)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(t)
+	var cr := FANCY.make(I18N.t("credit"), 28, parent)
+	cr.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	cr.offset_top = -64.0
+	cr.offset_bottom = -12.0
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _process(d: float) -> void:
+	if _resting:
+		return
+	_used += d
+	_flush += d
+	if _flush >= 20.0:
+		SETTINGS.add_screen_sec(_flush)
+		_flush = 0.0
+	var lim := SETTINGS.limit_min()
+	if lim > 0 and _used >= lim * 60.0:
+		_rest()
+
+func _rest() -> void:
+	_resting = true
+	MusicBus.stop()
+	var r: Control = Control.new()
+	r.set_script(REST)
+	r.resume.connect(func():
+		r.queue_free()
+		_used = 0.0
+		_resting = false
+		MusicBus.start())
+	add_child(r)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		pass

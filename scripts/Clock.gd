@@ -29,7 +29,7 @@ func _ready() -> void:
 	_vo.set_script(VOICE)
 	add_child(_vo)
 	var m := SETTINGS.age_months()
-	_level = 1 if m < 54 else (2 if m < 60 else 3)
+	_level = 1 if m < 66 else (2 if m < 72 else 3)
 	UI.nav(self, func():
 		_gen += 1
 		_vo.stop_all()

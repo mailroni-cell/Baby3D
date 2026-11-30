@@ -34,9 +34,9 @@ const ITEMS := [
 	{"key": "family", "mode": "fam", "icon": "res://assets/ui/family.png", "col": "#FFE0EC"},
 	{"key": "songs", "mode": "songs", "icon": "res://assets/songs/rec_blue.png", "col": "#D9E8FF"},
 	{"key": "games", "mode": "games", "icon": "res://assets/ui/puzzle.png", "col": "#E4D7FF"},
-	{"key": "letters", "mode": "letters", "icon": "res://assets/ui/ic_letters.png", "col": "#FFD6E0", "min": 30},
-	{"key": "think", "mode": "think", "icon": "res://assets/ui/ic_think.png", "col": "#D6F5C2", "min": 36},
-	{"key": "clock", "mode": "clock", "icon": "res://assets/ui/ic_clock.png", "col": "#FFF0B8", "min": 48},
+	{"key": "letters", "mode": "letters", "icon": "res://assets/ui/ic_letters.png", "col": "#FFD6E0", "min": 36},
+	{"key": "think", "mode": "think", "icon": "res://assets/ui/ic_think.png", "col": "#D6F5C2", "min": 48},
+	{"key": "clock", "mode": "clock", "icon": "res://assets/ui/ic_clock.png", "col": "#FFF0B8", "min": 60},
 ]
 
 const SHAPES := ["circle", "square", "triangle", "star", "heart", "oval", "rectangle", "diamond", "crescent", "hexagon"]

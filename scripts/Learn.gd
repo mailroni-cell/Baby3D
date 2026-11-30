@@ -79,9 +79,9 @@ func _puffy(col: Color, rad := 40, depth := 10) -> StyleBoxFlat:
 func _modes_bar() -> void:
 	var age := SETTINGS.age_months()
 	var names: Array = [["gallery", "lr_m1"]]
-	if age >= 42:
+	if age >= 48:
 		names.append(["first", "lr_m2"])
-	if age >= 54:
+	if age >= 60:
 		names.append(["pic", "lr_m3"])
 	if names.size() == 1:
 		return
@@ -125,7 +125,7 @@ func _gallery() -> void:
 	var L := _letters()
 	var n := L.size()
 	var gap := 18.0
-	var top := UI.TOP + (60.0 if SETTINGS.age_months() >= 42 else 0.0)
+	var top := UI.TOP + (60.0 if SETTINGS.age_months() >= 48 else 0.0)
 	var bestc := 1
 	var bests := 0.0
 	for c in range(1, n + 1):

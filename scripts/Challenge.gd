@@ -31,7 +31,7 @@ func _ready() -> void:
 	var m := SETTINGS.age_months()
 	_max = 10 if m < 54 else (20 if m < 66 else 30)
 	_kinds = ["add", "seq", "more"]
-	if m >= 48:
+	if m >= 54:
 		_kinds.append("sub")
 	UI.nav(self, func():
 		_gen += 1

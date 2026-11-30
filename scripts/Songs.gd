@@ -8,6 +8,7 @@ const SETTINGS := preload("res://scripts/Settings.gd")
 const BG := preload("res://scripts/Bg.gd")
 const I18N := preload("res://scripts/I18N.gd")
 const FANCY := preload("res://scripts/Fancy.gd")
+const TV := preload("res://scripts/TvPlayer.gd")
 
 signal back_pressed
 
@@ -99,11 +100,11 @@ func _on_input(ev: InputEvent, tile: Control, i: int) -> void:
 
 func _play(yt: String) -> void:
 	MusicBus.stop()
-	var url := "https://www.youtube.com/embed/%s?autoplay=1&playsinline=1&rel=0" % yt
-	if Engine.has_singleton("GodotWebView"):
-		Engine.get_singleton("GodotWebView").call("open", url)
-	else:
-		OS.shell_open("https://www.youtube.com/watch?v=" + yt)
+	var tv := Control.new()
+	tv.set_script(TV)
+	tv.yt = yt
+	tv.closed.connect(func(): MusicBus.start())
+	add_child(tv)
 
 func _layout() -> void:
 	var vp := get_viewport_rect().size

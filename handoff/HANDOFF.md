@@ -11,6 +11,13 @@ signed: Claude Sonnet 5.5 2026-11-30
 - הגדרות (שער הורים): שפה עברית/רוסית, מוזיקה, גיל, טיימר מסך + מסך מנוחה, סטטיסטיקה לפי גיל, יציאה.
 - קריינות רוסית ב-assets/voice_ru (Google TTS), צלילים אותנטיים מ-Wikimedia Commons (credits.json).
 
+## סבב 30/11 (ג') - טלוויזיה ליוטיוב
+- נוסף `scripts/TvPlayer.gd` (מסגרת טלוויזיה, כפתור X) ופלאגין אנדרואיד `tvplugin/TvPlugin.java` (WebView + YouTube IFrame API, נסגר בסיום הסרטון/שגיאה/יציאה מהאפליקציה). `Songs.gd._play` פותח את הטלוויזיה.
+- הפרויקט עבר לבניית Gradle (`gradle_build/use_gradle_build=true`, INTERNET). `tvplugin/setup.ps1` מתקין את תבנית android ואת הפלאגין; `android/` מוחרג מגיט. נדרש JDK 21 (Adoptium) - JDK 25 של Android Studio נכשל.
+- APK נבנה (180MB) ונמצא ב-Z. Godot headless נתקע אחרי בניית Gradle - `org.gradle.daemon=false` נוסף ל-gradle.properties; אם נתקע שוב להרוג את Godot console ולהעתיק את android/build/build/outputs/apk/standard/debug/android_debug.apk.
+- ממתין לבדיקה במכשיר: ניגון יוטיוב בתוך הטלוויזיה (עדיין אין שירים ב-songs.json), מיקום ה-WebView על המסך, סגירה בסיום.
+- הודעת פתיחה ל-Claude הבא: המשך מ-HANDOFF; חכה לרשימת שירים (he, ru, yt) ל-assets/songs/songs.json.
+
 ## סבב 30/11 (ב')
 - כבשה: הקלטה עם ניקוד (kivsa). צלילי אובייקט וקריינות רצופים לפי אורך מדויק; המוזיקה מונמכת ב-13dB בלבד (לא נעלמת).
 - חצוצרה הוחלפה בהקלטות אמיתיות מ-Commons. צלילי BigSoundBank (CC0) נוספו לספוג, בוץ, קרח, סבון, שלולית, צמר, כותנה, כרית, נוצה, כדור, שואב אבק, מייבש שיער, מקלחת, דובי, פרח, חיפושית, פטרייה, חמניה, ירח וחיות ים (חלקם אווירת מים כללית).

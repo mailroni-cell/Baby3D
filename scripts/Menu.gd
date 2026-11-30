@@ -24,6 +24,8 @@ const CHALLENGE := preload("res://scripts/Challenge.gd")
 const SPLASH := preload("res://scripts/Splash.gd")
 const NAMEP := preload("res://scripts/NamePrompt.gd")
 const VOICE := preload("res://scripts/Voice.gd")
+const NIGHT := preload("res://scripts/NightMode.gd")
+const SPEAK := preload("res://scripts/Speak.gd")
 const ITEMS := [
 	{"key": "animals", "mode": "animals", "icon": "res://assets/art/lion.png", "col": "#FFD9B0"},
 	{"key": "numbers", "mode": "numbers", "icon": "res://assets/ui/blocks.png", "col": "#FFE9A8"},
@@ -77,6 +79,7 @@ func _ready() -> void:
 		if SETTINGS.age_months() >= int(it.get("min", 0)):
 			_tiles.append(_make_tile(it))
 	_add_gear()
+	_add_moon()
 	get_viewport().size_changed.connect(_layout)
 	resized.connect(_layout)
 	_layout()
@@ -148,7 +151,14 @@ func _add_hello() -> void:
 	l.add_theme_font_size_override("font_size", 28)
 	l.add_theme_color_override("font_color", Color("#FFFFFF"))
 	pn.add_child(l)
-	pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pn.mouse_filter = Control.MOUSE_FILTER_STOP
+	pn.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed:
+			SPEAK.say("שלום " + nm)
+			var tw := create_tween()
+			tw.tween_property(pn, "scale", Vector2(1.15, 1.15), 0.1)
+			tw.tween_property(pn, "scale", Vector2.ONE, 0.15))
+	pn.resized.connect(func(): pn.pivot_offset = pn.size / 2.0)
 	if I18N.is_ru():
 		pn.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		pn.offset_left = 16.0
@@ -165,6 +175,40 @@ func _add_hello() -> void:
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton or ev is InputEventScreenTouch:
 		_idle = 0.0
+
+func _add_moon() -> void:
+	var b := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#2A1F66")
+	sb.set_corner_radius_all(60)
+	sb.set_border_width_all(6)
+	sb.border_color = Color("#FFE9A0")
+	sb.shadow_color = Color(1, 0.9, 0.5, 0.7)
+	sb.shadow_size = 18
+	b.add_theme_stylebox_override("panel", sb)
+	b.anchor_left = 0.0
+	b.anchor_right = 0.0
+	b.offset_left = 20.0
+	b.offset_top = 20.0
+	b.offset_right = 140.0
+	b.offset_bottom = 140.0
+	var t := TextureRect.new()
+	t.texture = load("res://assets/ui/moon.png")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	t.offset_left = 12.0
+	t.offset_top = 12.0
+	t.offset_right = -12.0
+	t.offset_bottom = -12.0
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(t)
+	b.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed:
+			var n: Control = Control.new()
+			n.set_script(NIGHT)
+			add_child(n))
+	_menu_root.add_child(b)
 
 func _add_gear() -> void:
 	var g := UI.make("gear", 78.0, Callable())

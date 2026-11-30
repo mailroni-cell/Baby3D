@@ -1,4 +1,4 @@
-# TipTop - Balloons.gd - signed: Claude Sonnet 5.5 2026-11-29 v3
+# TipTop - Balloons.gd - signed: Claude Sonnet 5.5 2026-11-30 v4
 extends Control
 
 const SETTINGS := preload("res://scripts/Settings.gd")
@@ -9,6 +9,7 @@ signal back_pressed
 const FX := preload("res://scripts/Fx.gd")
 const VOICE := preload("res://scripts/Voice.gd")
 const BG := preload("res://scripts/Bg.gd")
+const SPEAK := preload("res://scripts/Speak.gd")
 const COLORS := {
 	"red": "#F0383C", "blue": "#2F7DE1", "yellow": "#FFD21F", "green": "#3DBE4F",
 	"orange": "#FF8A1F", "purple": "#9B5DE5", "pink": "#FF6FB5", "brown": "#8B4A1E",
@@ -46,9 +47,9 @@ func _ready() -> void:
 	add_child(_vo)
 	var vp := get_viewport_rect().size
 	var w := _bw(vp)
-	var n: int = clampi(int(vp.x / (w * 1.1)), 3, 5)
+	var n := 3
 	for i in n:
-		_new_balloon(i, n, randf_range(vp.y * 0.1, vp.y * 0.85))
+		_new_balloon(i, n, vp.y * (0.3 + 0.32 * i))
 	_add_back_button()
 
 func _bw(vp: Vector2) -> float:
@@ -63,10 +64,10 @@ func _new_balloon(slot: int, n: int, y: float) -> void:
 	b.custom_minimum_size = b.size
 	b.mouse_filter = Control.MOUSE_FILTER_STOP
 	b.pivot_offset = Vector2(w * 0.5, b.size.y * 0.36)
-	b.speed = randf_range(8.0, 13.0)
+	b.speed = (vp.y + b.size.y) / randf_range(20.0, 28.0)
 	b.phase = randf() * TAU
 	var cell := vp.x / n
-	b.base_x = clampf(cell * slot + (cell - w) / 2.0 + randf_range(-cell * 0.25, cell * 0.25), 8.0, vp.x - w - 8.0)
+	b.base_x = clampf(cell * slot + (cell - w) / 2.0, 8.0, vp.x - w - 8.0)
 	b.position = Vector2(b.base_x, y)
 	b.gui_input.connect(_on_balloon_input.bind(b))
 	add_child(b)
@@ -164,7 +165,7 @@ func _recycle(b: Balloon, vp: Vector2) -> void:
 	b.scale = Vector2.ONE
 	b.modulate.a = 1.0
 	b.rotation = 0.0
-	b.position.y = vp.y + randf_range(30.0, 160.0)
+	b.position.y = vp.y + randf_range(60.0, 260.0)
 	_recolor(b)
 	var w := b.size.x
 	b.size = Vector2(w, w * float(b.tex.get_height()) / float(b.tex.get_width()))
@@ -181,9 +182,15 @@ func _pop(b: Balloon) -> void:
 	var centre := b.global_position + Vector2(b.size.x * 0.5, b.size.y * 0.36)
 	FX.burst(self, centre, Color(COLORS[k]), 18)
 	_vo.sfx("pop")
+	FX.burst(self, centre + Vector2(randf_range(-30, 30), randf_range(-30, 30)), Color(["#FFD21F", "#FF6FB5", "#5CC8FF", "#A6E022"].pick_random()), 14)
 	get_tree().create_timer(0.3).timeout.connect(func():
 		if is_inside_tree():
-			_vo.say(k, HEB[k]))
+			var d: float = _vo.say(k, HEB[k])
+			var nm := SETTINGS.child_name()
+			if nm != "" and SETTINGS.voice_on() and randi() % 2 == 0:
+				get_tree().create_timer(d + 0.2).timeout.connect(func():
+					if is_inside_tree():
+						SPEAK.say(nm)))
 	var tw := create_tween()
 	tw.tween_property(b, "scale", Vector2(1.35, 1.35), 0.07)
 	tw.parallel().tween_property(b, "modulate:a", 0.0, 0.07)

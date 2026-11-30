@@ -5,6 +5,22 @@ const LIFE := preload("res://scripts/Life.gd")
 const COUNT := 22
 static var _last := -1
 
+static func _tap(ev: InputEvent, n: Control, parent: Control, pitch: float) -> void:
+	if not (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT):
+		return
+	var a := AudioStreamPlayer.new()
+	a.stream = load("res://assets/audio/pop.mp3")
+	a.pitch_scale = pitch * randf_range(0.92, 1.12)
+	a.volume_db = -6.0
+	parent.add_child(a)
+	a.finished.connect(a.queue_free)
+	a.play()
+	n.pivot_offset = n.size / 2.0
+	var tw := n.create_tween()
+	tw.tween_property(n, "scale", Vector2(1.25, 0.8), 0.08)
+	tw.tween_property(n, "scale", Vector2(0.9, 1.15), 0.08)
+	tw.tween_property(n, "scale", Vector2.ONE, 0.1)
+
 static func pick() -> int:
 	var i := _last
 	var guard := 0
@@ -53,7 +69,8 @@ static func build(parent: Control, sun_left := false, clouds := 3, sparkles := 9
 		var cw := vp.x * (0.18 + 0.04 * (i % 2))
 		c.size = Vector2(cw, cw * 0.56)
 		c.modulate.a = 0.85
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.mouse_filter = Control.MOUSE_FILTER_STOP
+		c.gui_input.connect(_tap.bind(c, parent, 0.8 + 0.15 * i))
 		var y := vp.y * (0.08 + 0.18 * i)
 		c.position = Vector2(-cw, y)
 		parent.add_child(c)
@@ -70,7 +87,8 @@ static func build(parent: Control, sun_left := false, clouds := 3, sparkles := 9
 		d.size = Vector2(s, s)
 		d.pivot_offset = d.size / 2.0
 		d.modulate.a = 0.55
-		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		d.mouse_filter = Control.MOUSE_FILTER_STOP
+		d.gui_input.connect(_tap.bind(d, parent, 1.2 + 0.12 * (i % 5)))
 		d.position = Vector2(randf() * (vp.x - s), vp.y + 40.0)
 		parent.add_child(d)
 		LIFE.glint(d, 0.6, 0.0)

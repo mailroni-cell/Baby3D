@@ -125,7 +125,14 @@ func _slider(v: float, cb: Callable) -> Control:
 	pc.custom_minimum_size = Vector2(90, 0)
 	s.value_changed.connect(func(x: float):
 		pc.text = "%d%%" % int(round(x * 100.0))
-		cb.call(x))
+		cb.call(x)
+		var tk := AudioStreamPlayer.new()
+		tk.stream = load("res://assets/audio/pop.mp3")
+		tk.pitch_scale = 0.8 + x * 0.9
+		tk.volume_db = -4.0
+		hb.add_child(tk)
+		tk.finished.connect(tk.queue_free)
+		tk.play())
 	hb.add_child(s)
 	hb.add_child(pc)
 	return hb

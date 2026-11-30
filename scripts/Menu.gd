@@ -170,6 +170,9 @@ func _add_hello() -> void:
 		pn.offset_top = 16.0
 		pn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_menu_root.add_child(pn)
+	var gl := pn.create_tween().set_loops()
+	gl.tween_property(pn, "modulate", Color(1.25, 1.2, 1.0), 0.9).set_trans(Tween.TRANS_SINE)
+	gl.tween_property(pn, "modulate", Color.WHITE, 0.9).set_trans(Tween.TRANS_SINE)
 	_hello = pn
 
 func _input(ev: InputEvent) -> void:
@@ -397,8 +400,8 @@ func _build_header(parent: Control) -> void:
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	t.offset_top = 14.0
-	t.offset_bottom = 160.0
+	t.offset_top = 8.0
+	t.offset_bottom = 178.0
 	t.offset_left = 150.0
 	t.offset_right = -230.0
 	t.resized.connect(func(): t.pivot_offset = t.size / 2.0)
@@ -412,7 +415,11 @@ func _build_header(parent: Control) -> void:
 	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pn := PanelContainer.new()
 	var psb := StyleBoxFlat.new()
-	psb.bg_color = Color("#1F4FD8")
+	psb.bg_color = Color("#E0182A")
+	psb.border_color = Color("#FF9AA3")
+	psb.set_border_width_all(3)
+	psb.shadow_color = Color(1, 0.2, 0.25, 0.6)
+	psb.shadow_size = 10
 	psb.set_corner_radius_all(30)
 	psb.content_margin_left = 26
 	psb.content_margin_right = 26
@@ -426,6 +433,7 @@ func _build_header(parent: Control) -> void:
 	cl.add_theme_color_override("font_color", Color("#FFFFFF"))
 	cl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pn.add_child(cl)
+	LIFE.glint(pn, 0.7, 0.0)
 	cc.add_child(pn)
 	parent.add_child(cc)
 

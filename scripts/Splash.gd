@@ -2,6 +2,7 @@
 extends Control
 
 const I18N := preload("res://scripts/I18N.gd")
+const ART := preload("res://scripts/SplashArt.gd")
 
 signal done
 
@@ -38,31 +39,7 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
-	var bg := TextureRect.new()
-	var gr := Gradient.new()
-	gr.colors = PackedColorArray([Color("#6FC3FF"), Color("#CFF5C8")])
-	var gt := GradientTexture2D.new()
-	gt.gradient = gr
-	gt.fill_from = Vector2(0.4, 0)
-	gt.fill_to = Vector2(0.6, 1)
-	bg.texture = gt
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-	for i in 7:
-		var c := Panel.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(1, 1, 1, 0.8)
-		sb.set_corner_radius_all(60)
-		c.add_theme_stylebox_override("panel", sb)
-		c.size = Vector2(160 + (i % 3) * 60, 70 + (i % 2) * 20)
-		c.position = Vector2(randf() * 1400.0 - 100.0, 40.0 + randf() * 600.0)
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(c)
-		var tw := c.create_tween().set_loops()
-		tw.tween_property(c, "position:x", c.position.x + 120.0, 6.0 + randf() * 3.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		tw.tween_property(c, "position:x", c.position.x, 6.0 + randf() * 3.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_scene()
 	var svc := SubViewportContainer.new()
 	svc.stretch = true
 	svc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -136,6 +113,77 @@ func _ready() -> void:
 		if ev is InputEventMouseButton and ev.pressed and _t > 0.6:
 			_finish())
 
+func _tr(svg: String, sc: float, pos: Vector2, sz: Vector2) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = ART.tex(svg, sc)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.position = pos
+	r.size = sz
+	r.pivot_offset = sz / 2.0
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(r)
+	return r
+
+func _cloud(x: float, y: float, w: float, h: float, dur: float) -> void:
+	var c := Control.new()
+	c.position = Vector2(x, y)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+	var parts := [[0.0, 0.0, w, h, h / 2.0], [w * 0.14, -h * 0.7, w * 0.46, h * 1.5, w * 0.23], [w * 0.52, -h * 0.45, w * 0.34, h * 1.2, w * 0.17]]
+	for q in parts:
+		var pn := Panel.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1, 0.92)
+		sb.set_corner_radius_all(int(q[4]))
+		pn.add_theme_stylebox_override("panel", sb)
+		pn.position = Vector2(q[0], q[1])
+		pn.size = Vector2(q[2], q[3])
+		pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(pn)
+	var tw := c.create_tween().set_loops()
+	tw.tween_property(c, "position:x", x + get_viewport_rect().size.x * 0.09, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(c, "position:x", x, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _scene() -> void:
+	var vp := get_viewport_rect().size
+	var k := vp.x / 1600.0
+	_tr(ART.BG, k, Vector2.ZERO, vp)
+	var rs := vp.x * 0.15
+	var ry := _tr(ART.RAYS, rs / 400.0, Vector2(vp.x * 0.79, vp.y * 0.06), Vector2(rs, rs))
+	var rtw := ry.create_tween().set_loops()
+	rtw.tween_property(ry, "rotation", TAU, 30.0)
+	_cloud(vp.x * 0.06, vp.y * 0.12, vp.x * 0.14, vp.y * 0.06, 9.0)
+	_cloud(vp.x * 0.30, vp.y * 0.06, vp.x * 0.11, vp.y * 0.05, 12.0)
+	_cloud(vp.x * 0.62, vp.y * 0.20, vp.x * 0.13, vp.y * 0.055, 10.0)
+	var bl := [[0.015, "#ff6b9d", 26.0, 0.0], [0.925, "#4fa3ff", 32.0, 9.0], [0.06, "#ffd23c", 38.0, 20.0]]
+	for b in bl:
+		var sz := Vector2(60.0, 90.0) * k * 1.5
+		var r := _tr(ART.BALLOON % b[1], sz.x / 120.0, Vector2(vp.x * b[0], vp.y + sz.y * 0.2), sz)
+		var tw := r.create_tween().set_loops()
+		tw.tween_interval(b[3] * 0.3)
+		tw.tween_property(r, "position:y", -sz.y, b[2] * 0.6)
+		tw.tween_callback(func(): r.position.y = vp.y + sz.y * 0.2)
+	var fl := [[0.03, 0.44, "#ff7ab6"], [0.91, 0.50, "#ffb347"], [0.94, 0.66, "#8ad0ff"]]
+	for i in fl.size():
+		var f: Array = fl[i]
+		var sz := Vector2(44.0, 34.0) * k * 1.6
+		var r := _tr(ART.FLY % [f[2], f[2], f[2], f[2]], sz.x / 88.0, Vector2(vp.x * f[0], vp.y * f[1]), sz)
+		var tw := r.create_tween().set_loops()
+		tw.tween_property(r, "scale:x", 0.45, 0.25 + i * 0.03).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(r, "scale:x", 1.0, 0.25 + i * 0.03).set_trans(Tween.TRANS_SINE)
+		var tb := r.create_tween().set_loops()
+		tb.tween_property(r, "position:y", r.position.y - vp.y * 0.015, 1.5).set_trans(Tween.TRANS_SINE)
+		tb.tween_property(r, "position:y", r.position.y, 1.5).set_trans(Tween.TRANS_SINE)
+	for i in 14:
+		var sz := Vector2(1, 1) * vp.x * 0.016
+		var r := _tr(ART.STAR, sz.x / 40.0, Vector2(fmod(i * 7.3 + 5.0, 96.0) / 100.0 * vp.x, (fmod(i * 11.7 + 30.0, 50.0)) / 100.0 * vp.y), sz)
+		r.modulate.a = 0.25
+		var tw := r.create_tween().set_loops()
+		tw.tween_interval(i * 0.12)
+		tw.tween_property(r, "modulate:a", 1.0, 1.0)
+		tw.tween_property(r, "modulate:a", 0.25, 1.0)
+
 func _snd(path: String, semi: float, db: float) -> void:
 	if _ending:
 		return
@@ -164,8 +212,8 @@ func _fire(e: Array) -> void:
 func _build_credit() -> void:
 	_credit = true
 	var vp := get_viewport_rect().size
-	_line(L1, vp.x * 0.034, vp.y * 0.05, 0.0, 0.0)
-	_line(L2, vp.x * 0.038, vp.y * 0.05 + vp.x * 0.05, 1.7, 1.3)
+	_line(L1, vp.x * 0.025, vp.y * 0.04, 0.0, 0.0)
+	_line(L2, vp.x * 0.028, vp.y * 0.11, 1.7, 1.3)
 	_snd("res://assets/instruments/snd/triangle_0.mp3", 0.0, -8.0)
 
 func _line(txt: String, bs: float, top: float, ph: float, delay: float) -> void:

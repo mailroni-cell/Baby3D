@@ -92,3 +92,8 @@ signed: Claude Sonnet 5.5 2026-11-30
 - fin.ps1 deletes old APKs in Drive folder, keeps only newest + TipTop.apk.
 - Waiting: device check of splash sound sync; PC lock screen blocked remote deploy.
 - Next Claude opening: read this file, verify v2.3 on device.
+
+## v2.4 (30/11/2026) - signed: Claude Sonnet 5.5
+- Splash background now identical to the approved HTML (SplashArt.gd: SVG sky, sun with rotating rays, rainbow, hills, trees, houses, fence, flowers; code-built clouds, rising balloons, flapping butterflies, twinkling stars). Verified by local render under xvfb.
+- Credit beads smaller (2.5/2.8 cqw) at HTML positions.
+- build-apk.ps1: ErrorActionPreference=Continue around Godot calls.

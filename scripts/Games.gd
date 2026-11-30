@@ -216,6 +216,17 @@ func _on_item_input(ev: InputEvent, item: TextureRect) -> void:
 	elif ev is InputEventMouseMotion and _drag:
 		item.global_position = get_global_mouse_position() + _off
 
+func _right(n: Control) -> void:
+	if OS.has_feature("android"):
+		Input.vibrate_handheld(60)
+	n.pivot_offset = n.size / 2.0
+	var tw := create_tween()
+	tw.tween_property(n, "rotation", 0.2, 0.1)
+	tw.tween_property(n, "rotation", -0.2, 0.1)
+	tw.tween_property(n, "rotation", 0.0, 0.1)
+	for ci in ["#FF6B9D", "#FFD21F", "#4FC3F7", "#7CE08A"]:
+		FX.burst(self, n.global_position + n.size / 2.0 + Vector2(randf_range(-40, 40), randf_range(-40, 40)), Color(ci), 10)
+
 func _drop(item: TextureRect) -> void:
 	var c := item.global_position + item.size / 2.0
 	var hit := ""
@@ -232,6 +243,7 @@ func _drop(item: TextureRect) -> void:
 		tw.parallel().tween_property(item, "size", sh.size, 0.2)
 		sh.modulate = Color(1, 1, 1, 0)
 		FX.burst(self, sh.global_position + sh.size / 2.0, Color("#FFD21F"), 18)
+		_right(item)
 		_vo.say("gm_good", "")
 		var g := _gen
 		await get_tree().create_timer(2.0).timeout
@@ -303,6 +315,8 @@ func _on_num_input(ev: InputEvent, sp: TextureRect, n: int) -> void:
 		var tw := create_tween()
 		tw.tween_property(sp, "scale", Vector2(1.3, 1.3), 0.15)
 		tw.tween_property(sp, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		if OS.has_feature("android"):
+			Input.vibrate_handheld(60)
 		_vo.say("gm_good", "")
 		var g := _gen
 		await get_tree().create_timer(2.0).timeout
@@ -313,6 +327,8 @@ func _on_num_input(ev: InputEvent, sp: TextureRect, n: int) -> void:
 		tw2.tween_property(sp, "rotation", 0.1, 0.06)
 		tw2.tween_property(sp, "rotation", -0.1, 0.06)
 		tw2.tween_property(sp, "rotation", 0.0, 0.06)
+		if OS.has_feature("android"):
+			Input.vibrate_handheld(220)
 		_vo.say("gm_try", "")
 
 func _start_balloons() -> void:
@@ -538,6 +554,8 @@ func _on_odd(ev: InputEvent, p: Panel, is_odd: bool) -> void:
 		var tw := create_tween()
 		tw.tween_property(p, "scale", Vector2(1.25, 1.25), 0.15)
 		tw.tween_property(p, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		if OS.has_feature("android"):
+			Input.vibrate_handheld(60)
 		_vo.say("gm_good", "")
 		var g := _gen
 		await get_tree().create_timer(2.0).timeout
@@ -548,6 +566,8 @@ func _on_odd(ev: InputEvent, p: Panel, is_odd: bool) -> void:
 		tw2.tween_property(p, "rotation", 0.08, 0.06)
 		tw2.tween_property(p, "rotation", -0.08, 0.06)
 		tw2.tween_property(p, "rotation", 0.0, 0.06)
+		if OS.has_feature("android"):
+			Input.vibrate_handheld(220)
 		_vo.say("gm_try", "")
 
 const SORT_COL := {"red": "#E53935", "blue": "#1E88E5", "yellow": "#FDD835", "green": "#43A047", "orange": "#FB8C00", "pink": "#EC407A", "purple": "#8E24AA"}
@@ -664,3 +684,4 @@ func _sort_drop(item: TextureRect) -> void:
 			_vo.say("gm_try", "")
 		var tw2 := create_tween()
 		tw2.tween_property(item, "position", _home_pos, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+# signed: Claude Sonnet 5.5 30/11/2026

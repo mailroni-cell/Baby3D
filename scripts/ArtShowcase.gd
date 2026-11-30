@@ -199,7 +199,7 @@ func _layout() -> void:
 		if cand > best_s:
 			best_s = cand
 			best_c = c
-	var s: float = clampf(best_s, 110.0, 420.0)
+	var s: float = clampf(best_s, 110.0, 600.0)
 	var rows := int(ceil(float(n) / best_c))
 	_grid.custom_minimum_size = Vector2(best_c * s + (best_c - 1) * gap, rows * s + (rows - 1) * gap)
 	var width := _grid.custom_minimum_size.x
@@ -345,3 +345,4 @@ func _popout(tile: Control, n: String) -> void:
 	get_tree().create_timer(2.2).timeout.connect(func():
 		if is_instance_valid(ov) and _over == ov:
 			done.call())
+# signed: Claude Sonnet 5.5 30/11/2026

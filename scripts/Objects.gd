@@ -199,7 +199,7 @@ func _item_tile(key: String, col: Color, idx: int) -> Control:
 
 func _layout() -> void:
 	var vp := get_viewport_rect().size
-	var gap := 28.0
+	var gap := 24.0
 	var n := _tiles.size()
 	if n == 0:
 		return
@@ -211,7 +211,7 @@ func _layout() -> void:
 		if cand > best_s:
 			best_s = cand
 			best_c = c
-	var s: float = clampf(best_s, 110.0, 400.0)
+	var s: float = clampf(best_s, 110.0, 600.0)
 	var rows := int(ceil(float(n) / best_c))
 	_field.custom_minimum_size = Vector2(best_c * s + (best_c - 1) * gap, rows * s + (rows - 1) * gap)
 	var width := _field.custom_minimum_size.x
@@ -347,3 +347,4 @@ func _animate(tile: Control, key: String) -> void:
 		if is_instance_valid(tile):
 			tile.z_index = 0
 			tile.rotation = 0.0)
+# signed: Claude Sonnet 5.5 30/11/2026

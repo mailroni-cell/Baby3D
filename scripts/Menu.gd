@@ -143,7 +143,7 @@ func _make_tile(it: Dictionary) -> Control:
 
 func _layout() -> void:
 	var vp := get_viewport_rect().size
-	var gap := 44.0
+	var gap := 24.0
 	var n: int = _tiles.size()
 	var best_s := 0.0
 	var best_c := 1
@@ -153,7 +153,7 @@ func _layout() -> void:
 		if cand > best_s:
 			best_s = cand
 			best_c = c
-	var s: float = clampf(best_s, 120.0, 360.0)
+	var s: float = clampf(best_s, 110.0, 600.0)
 	var rows := int(ceil(float(n) / best_c))
 	_row.custom_minimum_size = Vector2(best_c * s + (best_c - 1) * gap, rows * s + (rows - 1) * gap)
 	var width := _row.custom_minimum_size.x
@@ -299,3 +299,4 @@ func _rest() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		pass
+# signed: Claude Sonnet 5.5 30/11/2026

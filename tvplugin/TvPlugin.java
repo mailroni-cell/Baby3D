@@ -106,6 +106,9 @@ public class TvPlugin extends GodotPlugin {
             @Override
             public void run() {
                 if (web != null) {
+                    web.evaluateJavascript("try{pl.stopVideo();pl.destroy();}catch(e){}", null);
+                    web.onPause();
+                    web.pauseTimers();
                     web.loadUrl("about:blank");
                     ViewGroup p = (ViewGroup) web.getParent();
                     if (p != null) {
@@ -125,6 +128,11 @@ public class TvPlugin extends GodotPlugin {
 
     @Override
     public void onMainPause() {
+        close();
+    }
+
+    @Override
+    public void onMainDestroy() {
         close();
     }
 }

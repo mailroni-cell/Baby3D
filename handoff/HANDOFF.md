@@ -84,3 +84,11 @@ signed: Claude Sonnet 5.5 2026-11-30
 
 ## גרסה 2.2 (30/11/2026)
 - הרוסית כובתה בשלב זה: I18N.RU_ENABLED=false (is_ru תמיד false) ובחירת השפה בהגדרות מוסתרת. כל תוכן הרוסית (voice_ru, מילונים) נשאר בקוד. להחזרה: RU_ENABLED=true.
+
+## v2.3 (30/11/2026) - signed: Claude Sonnet 5.5
+- Splash.gd rebuilt: 6 English + 6 Hebrew blocks, yellow bead credit with wave, real xylophone/triangle/pop samples synced to impacts, stops on finish (7s).
+- Removed English-only video (black/white baby sensory) from songs.json.
+- TvPlugin: stopVideo/pause/destroy on close, onMainDestroy closes.
+- fin.ps1 deletes old APKs in Drive folder, keeps only newest + TipTop.apk.
+- Waiting: device check of splash sound sync; PC lock screen blocked remote deploy.
+- Next Claude opening: read this file, verify v2.3 on device.

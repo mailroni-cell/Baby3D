@@ -51,8 +51,10 @@ const T := {
 static func lang() -> String:
 	return str(SETTINGS.get_v("ui", "lang", "he"))
 
+const RU_ENABLED := false
+
 static func is_ru() -> bool:
-	return lang() == "ru"
+	return RU_ENABLED and lang() == "ru"
 
 static func t(key: String) -> String:
 	var a: Array = T.get(key, [key, key])

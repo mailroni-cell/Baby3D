@@ -306,9 +306,10 @@ func _tab_general(inner: VBoxContainer) -> void:
 	le.custom_minimum_size = Vector2(0, 68)
 	le.text_changed.connect(func(tx: String): SETTINGS.set_child_name(tx))
 	_row2(inner, I18N.t("s_name"), le)
-	_row2(inner, I18N.t("s_lang"), _opt([I18N.t("lang_he"), I18N.t("lang_ru")], 1 if I18N.is_ru() else 0, func(ix: int):
-		SETTINGS.set_v("ui", "lang", "ru" if ix == 1 else "he")
-		closed.emit()))
+	if I18N.RU_ENABLED:
+		_row2(inner, I18N.t("s_lang"), _opt([I18N.t("lang_he"), I18N.t("lang_ru")], 1 if I18N.is_ru() else 0, func(ix: int):
+			SETTINGS.set_v("ui", "lang", "ru" if ix == 1 else "he")
+			closed.emit()))
 	_row2(inner, I18N.t("s_master"), _slider(SETTINGS.volume(), func(v: float):
 		SETTINGS.set_v("audio", "volume", v)
 		SETTINGS.apply_audio()))

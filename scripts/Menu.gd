@@ -18,6 +18,8 @@ const FANCY := preload("res://scripts/Fancy.gd")
 const LIFE := preload("res://scripts/Life.gd")
 const I18N := preload("res://scripts/I18N.gd")
 const SONGS := preload("res://scripts/Songs.gd")
+const NAMEP := preload("res://scripts/NamePrompt.gd")
+const VOICE := preload("res://scripts/Voice.gd")
 const ITEMS := [
 	{"key": "animals", "mode": "animals", "icon": "res://assets/art/lion.png", "col": "#FFD9B0"},
 	{"key": "numbers", "mode": "numbers", "icon": "res://assets/ui/blocks.png", "col": "#FFE9A8"},
@@ -38,6 +40,8 @@ var _tiles: Array = []
 var _used := 0.0
 var _flush := 0.0
 var _resting := false
+var _idle := 0.0
+var _vo: Node
 var _lang := ""
 
 func _ready() -> void:
@@ -69,6 +73,83 @@ func _ready() -> void:
 	_layout()
 	_layout.call_deferred()
 	_play_music("menu")
+	_vo = Node.new()
+	_vo.set_script(VOICE)
+	add_child(_vo)
+	_add_polish()
+	_add_hello()
+	if not SETTINGS.name_asked():
+		var np: Control = Control.new()
+		np.set_script(NAMEP)
+		np.done.connect(func():
+			_add_hello()
+			_say_start())
+		add_child(np)
+	else:
+		_say_start.call_deferred()
+
+func _say_start() -> void:
+	if SETTINGS.explain_on():
+		get_tree().create_timer(1.2).timeout.connect(func():
+			if is_inside_tree() and not _resting:
+				_vo.say("expl_start", ""))
+
+func _add_polish() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 120
+	var cr := ColorRect.new()
+	cr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = "shader_type canvas_item;\nuniform sampler2D scr : hint_screen_texture, filter_linear;\nvoid fragment() {\n\tvec3 c = texture(scr, SCREEN_UV).rgb;\n\tfloat l = dot(c, vec3(0.299, 0.587, 0.114));\n\tc = mix(vec3(l), c, 1.25);\n\tc = (c - 0.5) * 1.07 + 0.5;\n\tCOLOR = vec4(clamp(c * 1.02, 0.0, 1.0), 1.0);\n}\n"
+	var mt := ShaderMaterial.new()
+	mt.shader = sh
+	cr.material = mt
+	cl.add_child(cr)
+	add_child(cl)
+
+var _hello: Control
+
+func _add_hello() -> void:
+	if _hello != null and is_instance_valid(_hello):
+		_hello.queue_free()
+		_hello = null
+	var nm := SETTINGS.child_name()
+	if nm == "":
+		return
+	var pn := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#FF9F43")
+	sb.set_corner_radius_all(30)
+	sb.border_width_bottom = 6
+	sb.border_color = Color("#C9741A")
+	sb.content_margin_left = 22
+	sb.content_margin_right = 22
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 8
+	pn.add_theme_stylebox_override("panel", sb)
+	var l := Label.new()
+	l.text = I18N.t("hello") % nm
+	l.add_theme_font_size_override("font_size", 28)
+	l.add_theme_color_override("font_color", Color("#FFFFFF"))
+	pn.add_child(l)
+	pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if I18N.is_ru():
+		pn.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		pn.offset_left = 16.0
+		pn.offset_top = 16.0
+		pn.grow_horizontal = Control.GROW_DIRECTION_END
+	else:
+		pn.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		pn.offset_right = -16.0
+		pn.offset_top = 16.0
+		pn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_menu_root.add_child(pn)
+	_hello = pn
+
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton or ev is InputEventScreenTouch:
+		_idle = 0.0
 
 func _add_gear() -> void:
 	var g := UI.make("gear", 78.0, Callable())
@@ -277,6 +358,11 @@ func _process(d: float) -> void:
 		return
 	_used += d
 	_flush += d
+	_idle += d
+	if _idle > 20.0:
+		_idle = 0.0
+		if SETTINGS.explain_on() and SETTINGS.voice_on():
+			_vo.say("expl_idle", "")
 	if _flush >= 20.0:
 		SETTINGS.add_screen_sec(_flush)
 		_flush = 0.0

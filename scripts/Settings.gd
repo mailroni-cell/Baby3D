@@ -1,4 +1,4 @@
-# TipTop - Settings.gd - signed: Claude Sonnet 5.5 2026-11-28
+# TipTop - Settings.gd - signed: Claude Sonnet 5.5 30/11/2026
 extends RefCounted
 
 const PATH := "user://settings.cfg"
@@ -116,3 +116,42 @@ static func reset_stats() -> void:
 		if cf.has_section(sec):
 			cf.erase_section(sec)
 	cf.save(PATH)
+
+static func child_name() -> String:
+	return str(get_v("child", "name", ""))
+
+static func set_child_name(n: String) -> void:
+	set_v("child", "name", n.strip_edges())
+
+static func name_asked() -> bool:
+	return bool(get_v("child", "asked", false))
+
+static func set_name_asked() -> void:
+	set_v("child", "asked", true)
+
+static func explain_on() -> bool:
+	return bool(get_v("audio", "explain", true))
+
+static func export_stats() -> String:
+	var L: PackedStringArray = []
+	L.append("TipTop stats %s" % today())
+	L.append("name: %s" % child_name())
+	L.append("age_months: %d" % age_months())
+	for k in ["taps", "pops", "correct", "plays"]:
+		L.append("%s: %d" % [k, stat(k)])
+	for i in 7:
+		L.append("%s: %d actions, %d min" % [day_label(i), day_count(i), day_minutes(i)])
+	for i in 4:
+		L.append("age a%d: taps %d, correct %d" % [i, bucket_stat("a%d" % i, "taps"), bucket_stat("a%d" % i, "correct")])
+	var txt := "\n".join(L)
+	DisplayServer.clipboard_set(txt)
+	var path := "user://tiptop_stats.txt"
+	var dl := OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
+	var f := FileAccess.open(dl.path_join("tiptop_stats.txt") if dl != "" else path, FileAccess.WRITE)
+	if f == null:
+		f = FileAccess.open(path, FileAccess.WRITE)
+	var ok := f != null
+	if ok:
+		f.store_string(txt)
+		f.close()
+	return "s_saved_ok" if ok else "s_saved_clip"

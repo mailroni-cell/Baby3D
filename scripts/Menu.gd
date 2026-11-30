@@ -18,6 +18,9 @@ const FANCY := preload("res://scripts/Fancy.gd")
 const LIFE := preload("res://scripts/Life.gd")
 const I18N := preload("res://scripts/I18N.gd")
 const SONGS := preload("res://scripts/Songs.gd")
+const LEARN := preload("res://scripts/Learn.gd")
+const CLOCK := preload("res://scripts/Clock.gd")
+const CHALLENGE := preload("res://scripts/Challenge.gd")
 const NAMEP := preload("res://scripts/NamePrompt.gd")
 const VOICE := preload("res://scripts/Voice.gd")
 const ITEMS := [
@@ -31,6 +34,9 @@ const ITEMS := [
 	{"key": "family", "mode": "fam", "icon": "res://assets/ui/family.png", "col": "#FFE0EC"},
 	{"key": "songs", "mode": "songs", "icon": "res://assets/songs/rec_blue.png", "col": "#D9E8FF"},
 	{"key": "games", "mode": "games", "icon": "res://assets/ui/puzzle.png", "col": "#E4D7FF"},
+	{"key": "letters", "mode": "letters", "icon": "res://assets/ui/ic_letters.png", "col": "#FFD6E0", "min": 30},
+	{"key": "think", "mode": "think", "icon": "res://assets/ui/ic_think.png", "col": "#D6F5C2", "min": 36},
+	{"key": "clock", "mode": "clock", "icon": "res://assets/ui/ic_clock.png", "col": "#FFF0B8", "min": 48},
 ]
 
 const SHAPES := ["circle", "square", "triangle", "star", "heart", "oval", "rectangle", "diamond", "crescent", "hexagon"]
@@ -66,7 +72,8 @@ func _ready() -> void:
 	_row = Control.new()
 	center.add_child(_row)
 	for it in ITEMS:
-		_tiles.append(_make_tile(it))
+		if SETTINGS.age_months() >= int(it.get("min", 0)):
+			_tiles.append(_make_tile(it))
 	_add_gear()
 	get_viewport().size_changed.connect(_layout)
 	resized.connect(_layout)
@@ -285,6 +292,18 @@ func _open(it: Dictionary) -> void:
 		var bl := Control.new()
 		bl.set_script(BALLOONS)
 		_launch(bl)
+	elif m == "letters":
+		var lr := Control.new()
+		lr.set_script(LEARN)
+		_launch(lr)
+	elif m == "clock":
+		var ck := Control.new()
+		ck.set_script(CLOCK)
+		_launch(ck)
+	elif m == "think":
+		var th := Control.new()
+		th.set_script(CHALLENGE)
+		_launch(th)
 	elif m == "games":
 		var gm := Control.new()
 		gm.set_script(GAMES)

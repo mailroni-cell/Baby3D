@@ -17,6 +17,7 @@ var _gen := 0
 var _locked := false
 var _max := 10
 var _kinds: Array = ["add"]
+var _tmax := 5
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -33,6 +34,10 @@ func _ready() -> void:
 	_kinds = ["add", "seq", "more"]
 	if m >= 54:
 		_kinds.append("sub")
+	if m >= 66:
+		_kinds.append("mul")
+		_kinds.append("mul")
+	_tmax = 5 if m < 72 else 10
 	UI.nav(self, func():
 		_gen += 1
 		_vo.stop_all()
@@ -64,6 +69,11 @@ func _build_q() -> Dictionary:
 		var b2 := randi() % (a2 - 1) + 1
 		q = "%d − %d = ?" % [a2, b2]
 		ans = a2 - b2
+	elif k == "mul":
+		var a4 := randi() % _tmax + 1
+		var b4 := randi() % _tmax + 1
+		q = "%d × %d = ?" % [a4, b4]
+		ans = a4 * b4
 	elif k == "seq":
 		var st := randi() % (_max - 4) + 1
 		var step := 1 if _max <= 10 else (randi() % 3 + 1)
@@ -100,6 +110,8 @@ func _round() -> void:
 	ql.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var opts: Array = [ans]
 	var span := 3 if _max <= 10 else 5
+	if d["k"] == "mul":
+		span = 8
 	var tries := 0
 	while opts.size() < 3 and tries < 60:
 		tries += 1

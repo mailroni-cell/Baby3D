@@ -21,6 +21,7 @@ const SONGS := preload("res://scripts/Songs.gd")
 const LEARN := preload("res://scripts/Learn.gd")
 const CLOCK := preload("res://scripts/Clock.gd")
 const CHALLENGE := preload("res://scripts/Challenge.gd")
+const SPLASH := preload("res://scripts/Splash.gd")
 const NAMEP := preload("res://scripts/NamePrompt.gd")
 const VOICE := preload("res://scripts/Voice.gd")
 const ITEMS := [
@@ -37,6 +38,7 @@ const ITEMS := [
 	{"key": "letters", "mode": "letters", "icon": "res://assets/ui/ic_letters.png", "col": "#FFD6E0", "min": 36},
 	{"key": "think", "mode": "think", "icon": "res://assets/ui/ic_think.png", "col": "#D6F5C2", "min": 48},
 	{"key": "clock", "mode": "clock", "icon": "res://assets/ui/ic_clock.png", "col": "#FFF0B8", "min": 60},
+	{"key": "english", "mode": "english", "icon": "res://assets/ui/ic_english.png", "col": "#D9E8FF", "min": 60},
 ]
 
 const SHAPES := ["circle", "square", "triangle", "star", "heart", "oval", "rectangle", "diamond", "crescent", "hexagon"]
@@ -85,6 +87,12 @@ func _ready() -> void:
 	add_child(_vo)
 	_add_polish()
 	_add_hello()
+	var spl := Control.new()
+	spl.set_script(SPLASH)
+	spl.done.connect(_after_splash)
+	add_child(spl)
+
+func _after_splash() -> void:
 	if not SETTINGS.name_asked():
 		var np: Control = Control.new()
 		np.set_script(NAMEP)
@@ -93,7 +101,7 @@ func _ready() -> void:
 			_say_start())
 		add_child(np)
 	else:
-		_say_start.call_deferred()
+		_say_start()
 
 func _say_start() -> void:
 	if SETTINGS.explain_on():
@@ -296,6 +304,11 @@ func _open(it: Dictionary) -> void:
 		var lr := Control.new()
 		lr.set_script(LEARN)
 		_launch(lr)
+	elif m == "english":
+		var en := Control.new()
+		en.set_script(LEARN)
+		en.forced = "en"
+		_launch(en)
 	elif m == "clock":
 		var ck := Control.new()
 		ck.set_script(CLOCK)

@@ -11,10 +11,16 @@ const I18N := preload("res://scripts/I18N.gd")
 
 signal back_pressed
 
+var forced := ""
+var _two := false
+var _en := false
+
 const HE := ["א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ", "ק", "ר", "ש", "ת"]
 const RU := ["А", "Б", "В", "Г", "Д", "Е", "Ж", "З", "И", "К", "Л", "М", "Н", "О", "П", "Р", "С", "Т", "У", "Ф", "Х", "Ц", "Ч", "Ш", "Э", "Ю", "Я"]
 const HE_PIC := {0: "art/lion", 1: "balloons/balloon_red", 2: "food/veg/carrot", 3: "objects/fish", 4: "objects/helicopter", 6: "family/grandpa", 7: "art/cat", 8: "objects/tractor", 9: "objects/moon", 10: "objects/ball", 11: "shapes/heart", 12: "objects/car", 13: "mat/feather", 14: "art/horse", 15: "objects/tree", 16: "objects/flower", 17: "objects/turtle", 18: "mat/ice", 19: "objects/train", 20: "ui/sun", 21: "food/fruit/apple"}
 const RU_PIC := {0: "food/fruit/watermelon", 1: "objects/butterfly", 2: "objects/bicycle", 3: "objects/mushroom", 4: "objects/dolphin", 5: "objects/tree", 7: "art/rabbit", 9: "art/cat", 10: "art/frog", 11: "objects/ball", 13: "objects/octopus", 14: "objects/bee", 15: "objects/fish", 16: "art/elephant", 17: "objects/tractor", 18: "art/duck", 20: "food/meal/bread", 21: "objects/flower", 22: "objects/kettle", 23: "balloons/balloon_pink", 26: "food/fruit/apple"}
+const EN := ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+const EN_PIC := {0: "food/fruit/apple", 1: "objects/ball", 2: "art/cat", 3: "art/dog", 4: "art/elephant", 5: "objects/fish", 6: "art/goat", 7: "art/horse", 8: "mat/ice", 9: "objects/jellyfish", 10: "objects/kettle", 11: "art/lion", 12: "objects/moon", 14: "objects/octopus", 15: "art/pig", 17: "art/rabbit", 18: "ui/sun", 19: "objects/tractor", 22: "food/fruit/watermelon"}
 const COLS := ["#FF6B6B", "#4FA3FF", "#34C759", "#FF9F43", "#B07CFF", "#FF6EA8", "#2EC4B6"]
 
 var _ru := false
@@ -26,16 +32,24 @@ var _locked := false
 var _ans := -1
 
 func _letters() -> Array:
+	if _en:
+		return EN
 	return RU if _ru else HE
 
 func _pics() -> Dictionary:
+	if _en:
+		return EN_PIC
 	return RU_PIC if _ru else HE_PIC
 
 func _lang() -> String:
+	if _en:
+		return "en"
 	return "ru" if _ru else "he"
 
 func _ready() -> void:
 	_ru = I18N.is_ru()
+	_en = forced == "en"
+	_two = _ru or _en
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	BG.build(self, false, 3, 8)
 	_layer = Control.new()
@@ -142,11 +156,11 @@ func _gallery() -> void:
 		var t := Panel.new()
 		t.add_theme_stylebox_override("panel", _puffy(Color(COLS[i % COLS.size()]), int(s * 0.28), int(maxf(6.0, s * 0.06))))
 		t.size = Vector2(s, s)
-		var cc: int = (i % bestc) if _ru else (bestc - 1 - i % bestc)
+		var cc: int = (i % bestc) if _two else (bestc - 1 - i % bestc)
 		t.position = Vector2(x0 + cc * (s + gap), y0 + (i / bestc) * (s + gap))
 		t.pivot_offset = Vector2(s, s) / 2.0
-		var txt: String = L[i] if not _ru else L[i] + L[i].to_lower()
-		var f := FANCY.make(txt, int(s * (0.5 if not _ru else 0.4)), t, [Color("#FFFFFF")])
+		var txt: String = L[i] if not _two else L[i] + L[i].to_lower()
+		var f := FANCY.make(txt, int(s * (0.5 if not _two else 0.4)), t, [Color("#FFFFFF")])
 		f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		t.gui_input.connect(_on_tile.bind(t, i))
@@ -182,7 +196,7 @@ func _card(i: int) -> void:
 	var has := _pics().has(i)
 	var L := _letters()
 	var ls := ph * (0.5 if has else 0.7)
-	var lt: String = L[i] if not _ru else L[i] + L[i].to_lower()
+	var lt: String = L[i] if not _two else L[i] + L[i].to_lower()
 	var f := FANCY.make(lt, int(ls), pn, [Color(COLS[i % COLS.size()])])
 	f.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE if false else Control.PRESET_FULL_RECT)
 	if has:
@@ -250,7 +264,7 @@ func _first() -> void:
 		t.size = Vector2(os, os)
 		t.position = Vector2((vp.x - (3 * os + 40.0)) / 2.0 + k * (os + 20.0), vp.y - os - 40.0)
 		t.pivot_offset = t.size / 2.0
-		var txt: String = L[opts[k]] if not _ru else L[opts[k]] + L[opts[k]].to_lower()
+		var txt: String = L[opts[k]] if not _two else L[opts[k]] + L[opts[k]].to_lower()
 		var f := FANCY.make(txt, int(os * 0.55), t, [Color("#FFFFFF")])
 		f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		f.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -272,7 +286,7 @@ func _pick() -> void:
 	opts.shuffle()
 	var L := _letters()
 	var ls := minf(vp.y * 0.34, 300.0)
-	var f := FANCY.make(L[idx] if not _ru else L[idx] + L[idx].to_lower(), int(ls), _layer, [Color(COLS[idx % COLS.size()])])
+	var f := FANCY.make(L[idx] if not _two else L[idx] + L[idx].to_lower(), int(ls), _layer, [Color(COLS[idx % COLS.size()])])
 	f.size = Vector2(ls * 1.6, ls * 1.1)
 	f.position = Vector2((vp.x - f.size.x) / 2.0, UI.TOP + 40.0)
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE

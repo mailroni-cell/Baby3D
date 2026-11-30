@@ -15,6 +15,8 @@ var _cur_db := -14.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.get_name() == "Android":
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	_p = AudioStreamPlayer.new()
 	_p.volume_db = base_db
 	add_child(_p)

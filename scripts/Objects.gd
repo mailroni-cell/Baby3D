@@ -25,6 +25,9 @@ const CATS_MAT := [
 	{"key": "dry", "dir": "mat", "col": "#FFE0A0", "items": ["sand", "stone", "wood", "leaves"]},
 	{"key": "soft", "dir": "mat", "col": "#FFC9E0", "items": ["wool", "cotton", "feather", "pillow"]},
 ]
+const CATS_FAM := [
+	{"key": "family", "col": "#FFC9D6", "items": ["dad", "mom", "grandpa", "grandma", "brother", "sister", "baby", "friend"]},
+]
 const PALETTE := ["#FFC48F", "#A8DBFF", "#FFE57A", "#B4F09C", "#CDB6FF", "#FFB8CE"]
 const ANIM := {
 	"car": "ride", "bus": "ride", "firetruck": "ride", "motorcycle": "ride", "train": "ride", "bicycle": "ride", "ship": "sail",
@@ -68,7 +71,7 @@ func _ready() -> void:
 	_layout.call_deferred()
 
 func _on_back() -> void:
-	if _state == "grid":
+	if _state == "grid" and catalog != "fam":
 		_gen += 1
 		_sfx.stop()
 		_show_cats()
@@ -80,6 +83,8 @@ func _cats() -> Array:
 		return CATS_FOOD
 	if catalog == "mat":
 		return CATS_MAT
+	if catalog == "fam":
+		return CATS_FAM
 	return CATS_OBJ
 
 func _pic(key: String) -> String:
@@ -89,10 +94,12 @@ func _pic(key: String) -> String:
 				return "res://assets/food/%s/%s.png" % [c["dir"], key]
 	if catalog == "mat":
 		return "res://assets/mat/%s.png" % key
+	if catalog == "fam":
+		return "res://assets/family/%s.png" % key
 	return "res://assets/objects/%s.png" % key
 
 func _vkey(key: String) -> String:
-	return ("food_" if catalog == "food" else ("mat_" if catalog == "mat" else "obj_")) + key
+	return ("food_" if catalog == "food" else ("mat_" if catalog == "mat" else ("fam_" if catalog == "fam" else "obj_"))) + key
 
 func _clear() -> void:
 	for t in _tiles:
@@ -101,6 +108,9 @@ func _clear() -> void:
 	_tiles.clear()
 
 func _show_cats() -> void:
+	if catalog == "fam":
+		_show_items(0)
+		return
 	_state = "cats"
 	_busy = false
 	_clear()
@@ -250,13 +260,13 @@ func _tap(tile: Control, key: String) -> void:
 	FX.burst(self, tile.global_position + tile.size / 2.0, Color(PALETTE.pick_random()), 8)
 	var delay := 0.0
 	var st: AudioStream = null
-	if catalog != "food":
+	if catalog != "food" and catalog != "fam":
 		st = _stream("res://assets/%s/snd/%s.mp3" % ["mat" if catalog == "mat" else "objects", key])
 	if st != null:
 		_sfx.stream = st
 		_sfx.play()
 		MusicBus.duck(minf(st.get_length(), 3.3))
-		delay = minf(st.get_length(), 3.3) + 0.15
+		delay = minf(st.get_length(), 3.3)
 	if delay > 0.0:
 		await get_tree().create_timer(delay).timeout
 		if g != _gen or not is_inside_tree():

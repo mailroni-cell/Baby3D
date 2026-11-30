@@ -70,7 +70,8 @@ func _process(d: float) -> void:
 	if _elapsed > MAX_SEC and str(SETTINGS.get_v("audio", "track", "random")) == "random":
 		_next()
 	var now := Time.get_ticks_msec() / 1000.0
-	var target := duck_db if now < _duck_until else base_db + linear_to_db(maxf(SETTINGS.music_vol(), 0.0001))
+	var normal := base_db + linear_to_db(maxf(SETTINGS.music_vol(), 0.0001))
+	var target := normal - 13.0 if now < _duck_until else normal
 	var rate := 500.0 if target < _cur_db else 55.0
 	_cur_db = move_toward(_cur_db, target, rate * d)
 	_p.volume_db = _cur_db

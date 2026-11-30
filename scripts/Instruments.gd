@@ -127,9 +127,9 @@ func _play_phrase(tile: Control, key: String) -> void:
 	for t in _tiles:
 		_reset_tile(t)
 	tile.z_index = 5
-	_vo.say("inst_" + key, "")
+	var vl: float = _vo.say("inst_" + key, "")
 	_wiggle(tile)
-	await get_tree().create_timer(1.15).timeout
+	await get_tree().create_timer(maxf(vl, 0.4)).timeout
 	if g != _gen or not is_inside_tree():
 		_reset_tile(tile)
 		return

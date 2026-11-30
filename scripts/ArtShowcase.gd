@@ -246,8 +246,8 @@ func _speak(n: String) -> void:
 	var w: String = HEB.get(n, "")
 	if n in ANIMALS:
 		if _vo.can_say(n):
-			_vo.say(n, w)
-			get_tree().create_timer(1.1).timeout.connect(func():
+			var vl: float = _vo.say(n, w)
+			get_tree().create_timer(maxf(vl, 0.4)).timeout.connect(func():
 				if is_inside_tree() and _audio and g == _gen:
 					_audio.play_sound(n))
 		elif _audio:

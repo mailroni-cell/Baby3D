@@ -17,6 +17,7 @@ const REST := preload("res://scripts/Rest.gd")
 const FANCY := preload("res://scripts/Fancy.gd")
 const LIFE := preload("res://scripts/Life.gd")
 const I18N := preload("res://scripts/I18N.gd")
+const SONGS := preload("res://scripts/Songs.gd")
 const ITEMS := [
 	{"key": "animals", "mode": "animals", "icon": "res://assets/art/lion.png", "col": "#FFD9B0"},
 	{"key": "numbers", "mode": "numbers", "icon": "res://assets/ui/blocks.png", "col": "#FFE9A8"},
@@ -25,6 +26,8 @@ const ITEMS := [
 	{"key": "instruments", "mode": "instruments", "icon": "res://assets/instruments/xylophone.png", "col": "#FFF0B8"},
 	{"key": "objects", "mode": "objects", "icon": "res://assets/objects/car.png", "col": "#D6F5C2"},
 	{"key": "food", "mode": "food", "icon": "res://assets/ui/basket.png", "col": "#FFD6E0"},
+	{"key": "family", "mode": "fam", "icon": "res://assets/ui/family.png", "col": "#FFE0EC"},
+	{"key": "songs", "mode": "songs", "icon": "res://assets/songs/rec_blue.png", "col": "#D9E8FF"},
 	{"key": "games", "mode": "games", "icon": "res://assets/ui/puzzle.png", "col": "#E4D7FF"},
 ]
 
@@ -123,7 +126,7 @@ func _make_tile(it: Dictionary) -> Control:
 	tr.offset_bottom = -78
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_child(tr)
-	var nl := FANCY.make(I18N.t(it["key"]), 40, tile)
+	var nl := FANCY.make(I18N.t(it["key"]), 40 if I18N.t(it["key"]).length() < 10 else 31, tile)
 	nl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	nl.offset_top = -82.0
 	nl.offset_bottom = -8.0
@@ -188,7 +191,11 @@ func _open(it: Dictionary) -> void:
 		var ins := Control.new()
 		ins.set_script(INSTRUMENTS)
 		_launch(ins, -22.0)
-	elif m == "objects" or m == "food" or m == "mat":
+	elif m == "songs":
+		var sg := Control.new()
+		sg.set_script(SONGS)
+		_launch(sg)
+	elif m == "objects" or m == "food" or m == "mat" or m == "fam":
 		var ob := Control.new()
 		ob.set_script(OBJECTS)
 		ob.catalog = m
@@ -241,11 +248,29 @@ func _build_header(parent: Control) -> void:
 	LIFE.alive(t, 0.9, 0.03, 3.0)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(t)
-	var cr := FANCY.make(I18N.t("credit"), 28, parent)
-	cr.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	cr.offset_top = -64.0
-	cr.offset_bottom = -12.0
-	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	cc.offset_top = -78.0
+	cc.offset_bottom = -12.0
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pn := PanelContainer.new()
+	var psb := StyleBoxFlat.new()
+	psb.bg_color = Color("#1F4FD8")
+	psb.set_corner_radius_all(30)
+	psb.content_margin_left = 26
+	psb.content_margin_right = 26
+	psb.content_margin_top = 6
+	psb.content_margin_bottom = 8
+	pn.add_theme_stylebox_override("panel", psb)
+	pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cl := Label.new()
+	cl.text = "\u00A9  " + I18N.t("credit")
+	cl.add_theme_font_size_override("font_size", 28)
+	cl.add_theme_color_override("font_color", Color("#FFFFFF"))
+	cl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pn.add_child(cl)
+	cc.add_child(pn)
+	parent.add_child(cc)
 
 func _process(d: float) -> void:
 	if _resting:

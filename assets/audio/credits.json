@@ -239,5 +239,166 @@
   "file": "mat/snd/puddle.mp3",
   "source": "Wikimedia Commons: Drops of H2O.mp3",
   "license": "see Commons file page"
+ },
+ {
+  "file": "instruments/snd/trumpet_*.mp3",
+  "source": "Wikimedia Commons: Trumpet 02.wav, Trumpet 03.wav",
+  "license": "see Commons file pages"
+ },
+ {
+  "file": "objects/snd/ball.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1045",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/vacuum.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0722",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/hairdryer.mp3",
+  "source": "BigSoundBank.com",
+  "id": "2680",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/shower.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1290",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/teddy.mp3",
+  "source": "BigSoundBank.com",
+  "id": "2196",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/flower.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1000",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/ladybug.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1020",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/mushroom.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0904",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/sunflower.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0908",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/moon.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1763",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/crab.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0265",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/turtle.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1447",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/starfish.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0266",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/seahorse.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0150",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/octopus.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1530",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/jellyfish.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1531",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/shark.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1519",
+  "license": "CC0"
+ },
+ {
+  "file": "mat/snd/sponge.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0778",
+  "license": "CC0"
+ },
+ {
+  "file": "mat/snd/mud.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0495",
+  "license": "CC0"
+ },
+ {
+  "file": "mat/snd/ice.mp3",
+  "source": "BigSoundBank.com",
+  "id": "2123",
+  "license": "CC0"
+ },
+ {
+  "file": "mat/snd/soap.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1074",
+  "license": "CC0"
+ },
+ {
+  "file": "mat/snd/puddle.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1529",
+  "license": "CC0"
+ },
+ {
+  "file": "mat/snd/wool.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0013",
+  "license": "CC0"
+ },
+ {
+  "file": "mat/snd/cotton.mp3",
+  "source": "BigSoundBank.com",
+  "id": "1104",
+  "license": "CC0"
+ },
+ {
+  "file": "mat/snd/pillow.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0668",
+  "license": "CC0"
+ },
+ {
+  "file": "mat/snd/feather.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0595",
+  "license": "CC0"
  }
 ]

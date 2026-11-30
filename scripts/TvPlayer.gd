@@ -17,13 +17,13 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var vp := get_viewport_rect().size
-	var sw := minf(vp.x - 150.0, (vp.y - 250.0) * 16.0 / 9.0)
+	var sw := minf(vp.x - 150.0, (vp.y - 310.0) * 16.0 / 9.0)
 	sw = maxf(sw, 300.0)
 	var sh := sw * 9.0 / 16.0
 	var bw := sw + 110.0
 	var bh := sh + 170.0
 	var bx := (vp.x - bw) / 2.0
-	var by := (vp.y - bh) / 2.0 + 30.0
+	var by := (vp.y - bh) / 2.0 + 44.0
 	for ax in [-1.0, 1.0]:
 		var ant := Line2D.new()
 		ant.width = 10.0

@@ -10,7 +10,7 @@ const BG := preload("res://scripts/Bg.gd")
 signal back_pressed
 
 const CATS_OBJ := [
-	{"key": "veh", "col": "#9ADCFF", "items": ["car", "bicycle", "motorcycle", "ship", "train", "airplane", "helicopter", "bus", "firetruck", "ambulance", "tractor"]},
+	{"key": "veh", "col": "#9ADCFF", "items": ["car", "bicycle", "motorcycle", "ship", "train", "airplane", "helicopter", "bus", "firetruck", "police", "ambulance", "tractor"]},
 	{"key": "nat", "col": "#B4F09C", "items": ["flower", "bee", "butterfly", "ladybug", "snail", "tree", "mushroom", "rainbow", "sunflower", "rain", "moon", "thunder"]},
 	{"key": "home", "col": "#FFE57A", "items": ["clock", "phone", "bell", "duck", "ball", "kettle", "door", "tap", "bulb", "washer", "toothbrush", "teddy", "vacuum", "hairdryer", "shower"]},
 	{"key": "sea", "col": "#BFD9FF", "items": ["fish", "whale", "dolphin", "octopus", "crab", "turtle", "seahorse", "starfish", "seagull", "wave", "jellyfish", "shark"]},
@@ -30,7 +30,7 @@ const CATS_FAM := [
 ]
 const PALETTE := ["#FFC48F", "#A8DBFF", "#FFE57A", "#B4F09C", "#CDB6FF", "#FFB8CE"]
 const ANIM := {
-	"car": "ride", "bus": "ride", "firetruck": "ride", "motorcycle": "ride", "train": "ride", "bicycle": "ride", "ship": "sail",
+	"car": "ride", "bus": "ride", "firetruck": "ride", "police": "ride", "motorcycle": "ride", "train": "ride", "bicycle": "ride", "ship": "sail",
 	"airplane": "fly", "helicopter": "fly", "butterfly": "fly", "bee": "fly", "seagull": "fly",
 	"clock": "shake", "phone": "shake", "bell": "shake", "kettle": "shake", "door": "knock",
 	"fish": "swim", "whale": "swim", "dolphin": "jump", "turtle": "swim", "octopus": "swim", "crab": "knock", "seahorse": "swim", "starfish": "spin",
@@ -347,4 +347,5 @@ func _animate(tile: Control, key: String) -> void:
 		if is_instance_valid(tile):
 			tile.z_index = 0
 			tile.rotation = 0.0)
+# signed: Claude Sonnet 5.5 30/11/2026
 # signed: Claude Sonnet 5.5 30/11/2026

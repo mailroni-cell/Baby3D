@@ -98,12 +98,6 @@
   "license": "CC BY 4.0"
  },
  {
-  "file": "objects/snd/firetruck.mp3",
-  "source": "Wikimedia Commons",
-  "id": "WWS Fireenginesiren.ogg",
-  "license": "CC BY 4.0"
- },
- {
   "file": "objects/snd/bus.mp3",
   "source": "Wikimedia Commons",
   "id": "WWS CityBusMANSG220horn.ogg",
@@ -144,11 +138,6 @@
   "source": "Wikimedia Commons",
   "id": "Maracas.ogg",
   "license": "Public domain"
- },
- {
-  "file": "firetruck",
-  "source": "Wikimedia Commons: WWS Fireenginesiren.ogg",
-  "license": "CC BY 4.0"
  },
  {
   "file": "bus",
@@ -258,12 +247,6 @@
   "license": "CC0"
  },
  {
-  "file": "objects/snd/hairdryer.mp3",
-  "source": "BigSoundBank.com",
-  "id": "2680",
-  "license": "CC0"
- },
- {
   "file": "objects/snd/shower.mp3",
   "source": "BigSoundBank.com",
   "id": "1290",
@@ -279,12 +262,6 @@
   "file": "objects/snd/flower.mp3",
   "source": "BigSoundBank.com",
   "id": "1000",
-  "license": "CC0"
- },
- {
-  "file": "objects/snd/ladybug.mp3",
-  "source": "BigSoundBank.com",
-  "id": "1020",
   "license": "CC0"
  },
  {
@@ -406,5 +383,17 @@
   "source": "Wikimedia Commons: Brushing ones teeth.ogg (PDSounds, ezwa)",
   "id": "",
   "license": "Public domain"
+ },
+ {
+  "file": "objects/snd/firetruck.mp3",
+  "source": "BigSoundBank.com",
+  "id": "2731",
+  "license": "CC0"
+ },
+ {
+  "file": "objects/snd/police.mp3",
+  "source": "BigSoundBank.com",
+  "id": "0886",
+  "license": "CC0"
  }
 ]

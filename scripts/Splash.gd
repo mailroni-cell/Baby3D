@@ -13,7 +13,7 @@ const SEMI := [0, 4, 7, 4, 9, 7, 12, 9, 7, 16, 12, 19]
 const IMPACTS := [0.3636, 0.7273, 0.9091]
 const L1 := "נוצר באהבה על ידי"
 const L2 := "רוני ואורלי שניידר"
-const END_AT := 7.0
+const END_AT := 9.2
 
 var _blocks: Array = []
 var _rest: Array = []

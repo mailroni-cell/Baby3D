@@ -33,7 +33,7 @@ const ITEMS := [
 	{"key": "objects", "mode": "objects", "icon": "res://assets/objects/car.png", "col": "#D6F5C2"},
 	{"key": "food", "mode": "food", "icon": "res://assets/ui/basket.png", "col": "#FFD6E0"},
 	{"key": "family", "mode": "fam", "icon": "res://assets/ui/family.png", "col": "#FFE0EC"},
-	{"key": "songs", "mode": "songs", "icon": "res://assets/songs/rec_blue.png", "col": "#D9E8FF"},
+	{"key": "songs", "mode": "songs", "icon": "res://assets/songs/ic_2.png", "col": "#D9E8FF"},
 	{"key": "games", "mode": "games", "icon": "res://assets/ui/puzzle.png", "col": "#E4D7FF"},
 	{"key": "letters", "mode": "letters", "icon": "res://assets/ui/ic_letters.png", "col": "#FFD6E0", "min": 36},
 	{"key": "think", "mode": "think", "icon": "res://assets/ui/ic_think.png", "col": "#D6F5C2", "min": 48},

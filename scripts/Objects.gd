@@ -1,4 +1,4 @@
-# TipTop - Objects.gd - signed: Claude Sonnet 5.5 2026-11-29 v3
+# TipTop - Objects.gd - signed: Claude Sonnet 5.5 2026-11-30 v4
 extends Control
 
 const UI := preload("res://scripts/UiButtons.gd")
@@ -21,12 +21,12 @@ const CATS_FOOD := [
 	{"key": "meal", "dir": "meal", "col": "#FFE9A8", "items": ["bread", "cheese", "egg", "milk", "pizza", "icecream", "cookie", "cupcake", "honey"]},
 ]
 const CATS_MAT := [
-	{"key": "wet", "dir": "mat", "col": "#9ADCFF", "items": ["water", "mud", "bubbles", "sponge", "puddle", "soap", "ice"]},
-	{"key": "dry", "dir": "mat", "col": "#FFE0A0", "items": ["sand", "stone", "wood", "leaves"]},
-	{"key": "soft", "dir": "mat", "col": "#FFC9E0", "items": ["wool", "cotton", "feather", "pillow"]},
+	{"key": "wet", "dir": "mat", "col": "#9ADCFF", "items": ["water", "drop", "mud", "bubbles", "sponge", "puddle", "soap", "ice"]},
+	{"key": "dry", "dir": "mat", "col": "#FFE0A0", "items": ["sand", "stone", "wood", "leaves", "paper", "beads"]},
+	{"key": "soft", "dir": "mat", "col": "#FFC9E0", "items": ["wool", "cotton", "feather", "pillow", "fur", "blanket"]},
 ]
 const CATS_FAM := [
-	{"key": "family", "col": "#FFC9D6", "items": ["dad", "mom", "grandpa", "grandma", "brother", "sister", "baby", "friend"]},
+	{"key": "family", "col": "#FFC9D6", "items": ["dad", "mom", "grandpa", "grandma", "brother", "sister", "baby"]},
 ]
 const PALETTE := ["#FFC48F", "#A8DBFF", "#FFE57A", "#B4F09C", "#CDB6FF", "#FFB8CE"]
 const ANIM := {
@@ -36,7 +36,7 @@ const ANIM := {
 	"fish": "swim", "whale": "swim", "dolphin": "jump", "turtle": "swim", "octopus": "swim", "crab": "knock", "seahorse": "swim", "starfish": "spin",
 	"flower": "sway", "sunflower": "sway", "tree": "sway", "rainbow": "grow", "mushroom": "grow", "snail": "ride", "ladybug": "fly",
 	"bulb": "glow", "tap": "drip", "duck": "jump", "ball": "jump",
-	"ambulance": "ride", "moon": "glow", "thunder": "glow", "washer": "shake", "toothbrush": "shake", "teddy": "jump", "jellyfish": "swim", "shark": "swim", "water": "drip", "puddle": "drip", "soap": "jump", "ice": "shake", "vacuum": "ride", "hairdryer": "shake", "shower": "drip", "mud": "sway", "bubbles": "jump", "sponge": "grow", "sand": "sway", "stone": "shake", "wood": "knock", "leaves": "sway", "wool": "sway", "cotton": "grow", "feather": "sway", "pillow": "jump", "tractor": "ride", "rain": "drip", "wave": "swim",
+	"ambulance": "ride", "moon": "glow", "thunder": "glow", "washer": "shake", "toothbrush": "shake", "teddy": "jump", "jellyfish": "swim", "shark": "swim", "water": "drip", "drop": "drip", "paper": "sway", "beads": "knock", "fur": "sway", "blanket": "grow", "puddle": "drip", "soap": "jump", "ice": "shake", "vacuum": "ride", "hairdryer": "shake", "shower": "drip", "mud": "sway", "bubbles": "jump", "sponge": "grow", "sand": "sway", "stone": "shake", "wood": "knock", "leaves": "sway", "wool": "sway", "cotton": "grow", "feather": "sway", "pillow": "jump", "tractor": "ride", "rain": "drip", "wave": "swim",
 	"banana": "sway", "carrot": "jump", "apple": "jump", "grapes": "sway", "pizza": "spin", "icecream": "sway", "cookie": "spin",
 }
 var catalog := "objects"
